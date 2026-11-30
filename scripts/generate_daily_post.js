@@ -11,7 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { loadEnv, callGemini } = require('./telegram_bot');
+const { loadEnv, callLLM } = require('./telegram_bot');
 
 loadEnv();
 
@@ -204,7 +204,7 @@ Detailed 16:9 Zen tea photography prompt in English, ceramic teacup, steam, natu
 ===BODY===
 完整 1800-2400 字简体中文正文（不含 frontmatter）`;
 
-  const raw = await callGemini(prompt, '你是《心茶記》首席 ICF 教練主筆。請務必寫出 1,800–2,400 字的完整深度長文，並嚴格使用 ===TAG=== 分隔格式輸出。', 2);
+  const raw = await callLLM(prompt, '你是《心茶記》首席 ICF 教練主筆。請務必寫出 1,800–2,400 字的完整深度長文，並嚴格使用 ===TAG=== 分隔格式輸出。', 2);
   return parseStructuredSections(raw);
 }
 
@@ -227,7 +227,7 @@ Tag1, Tag2, ICF-Coaching, Mind-Tea-Journal
 ===BODY===
 Full English body (no frontmatter)`;
 
-  const raw = await callGemini(prompt, 'You are an ICF coaching bilingual editor writing in warm, accessible high-school-level English. Output using ===TAG=== sections only.', 2);
+  const raw = await callLLM(prompt, 'You are an ICF coaching bilingual editor writing in warm, accessible high-school-level English. Output using ===TAG=== sections only.', 2);
   return parseEnglishSections(raw);
 }
 

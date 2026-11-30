@@ -35,6 +35,64 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const API_BASE = `https://api.telegram.org/bot${BOT_TOKEN}`;
 
 /**
+ * 調用 DeepSeek 官方 API (deepseek-chat) 進行中文深度寫作與執行長推理
+ */
+async function callDeepSeek(userPrompt, systemPrompt = '', retries = 1, history = []) {
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+  if (!apiKey) return null;
+
+  const messages = [];
+  if (systemPrompt) {
+    messages.push({ role: 'system', content: systemPrompt });
+  }
+  for (const h of history) {
+    const role = h.role === 'model' ? 'assistant' : 'user';
+    const content = (h.parts || []).map(p => p.text).join('\n');
+    if (content) messages.push({ role, content });
+  }
+  messages.push({ role: 'user', content: userPrompt });
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch('https://api.deepseek.com/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages,
+          max_tokens: 4096,
+          temperature: 0.7
+        }),
+        signal: AbortSignal.timeout(60000)
+      });
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content;
+      if (text) return text;
+      console.warn('[DeepSeek API] 回應異常:', JSON.stringify(data).slice(0, 200));
+    } catch (err) {
+      console.error(`[DeepSeek API] 呼叫失敗 (第 ${attempt + 1} 次):`, err.message);
+      if (attempt === retries) return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * 雙引擎智慧路由：優先使用 DeepSeek (中文強項)，失敗自動無縫切換至 Gemini 2.5 Flash
+ */
+async function callLLM(userPrompt, systemPrompt = '', retries = 1, history = []) {
+  if (process.env.DEEPSEEK_API_KEY) {
+    const dsReply = await callDeepSeek(userPrompt, systemPrompt, retries, history);
+    if (dsReply) return dsReply;
+    console.warn('⚠️ DeepSeek 暫無回應，自動切換備援大腦 Gemini 2.5 Flash...');
+  }
+  return await callGemini(userPrompt, systemPrompt, retries, history);
+}
+
+/**
  * 調用 Google 官方 Gemini 2.5 Flash 大腦進行即時語意推理（含 45s 超時與自動重試）
  */
 async function callGemini(userPrompt, systemPrompt = '', retries = 1, history = []) {
@@ -417,7 +475,7 @@ async function startListeningForApproval(onApprove) {
                       `永久連結：${postUrl}\n\n` +
                       `請牢記你的職責，以專業、沉穩、尊重創辦人的執行長身分直接回答 Sunny 教練！`;
 
-                    intelligentReply = await callGemini(userText, systemPrompt, 1, chatHistory);
+                    intelligentReply = await callLLM(userText, systemPrompt, 1, chatHistory);
                     if (intelligentReply) {
                       chatHistory.push({ role: 'user', parts: [{ text: userText }] });
                       chatHistory.push({ role: 'model', parts: [{ text: intelligentReply }] });
@@ -464,6 +522,8 @@ async function startListeningForApproval(onApprove) {
 
 module.exports = {
   loadEnv,
+  callLLM,
+  callDeepSeek,
   callGemini,
   sendMessage,
   sendPhoto,
