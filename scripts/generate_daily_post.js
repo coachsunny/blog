@@ -275,13 +275,14 @@ async function generateCoverImage(prompt, destPath) {
     }
   }
 
-  const defaultDir = path.join(ROOT_DIR, 'assets', 'default_scenes');
-  if (fs.existsSync(defaultDir)) {
-    const imgs = fs.readdirSync(defaultDir).filter(f => /\.(jpg|jpeg|png)$/i.test(f));
+  const poolDir = path.join(ROOT_DIR, 'assets', 'zen_cover_pool');
+  const fallbackDir = fs.existsSync(poolDir) ? poolDir : path.join(ROOT_DIR, 'assets', 'default_scenes');
+  if (fs.existsSync(fallbackDir)) {
+    const imgs = fs.readdirSync(fallbackDir).filter(f => /\.(jpg|jpeg|png)$/i.test(f));
     if (imgs.length > 0) {
-      const pick = imgs[new Date().getDate() % imgs.length];
-      fs.copyFileSync(path.join(defaultDir, pick), destPath);
-      console.log(`✅ 已使用備援東方茶禪封面: ${pick}`);
+      const pick = imgs[Math.floor(Math.random() * imgs.length)];
+      fs.copyFileSync(path.join(fallbackDir, pick), destPath);
+      console.log(`✅ 已從茶禪圖庫 (${imgs.length} 張) 隨機選取備援封面: ${pick}`);
       return destPath;
     }
   }

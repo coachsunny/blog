@@ -287,19 +287,27 @@ function renderShortVideo(targetFolder) {
     .filter(f => /^scene[_-]?\d+\.(mp4|mov|mkv|jpg|jpeg|png)$/i.test(f))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
 
-  // Auto-provision scenes if missing: scene_1 from cover.jpg, scene_2-5 from shared assets
+  // Auto-provision scenes if missing: scene_1 from cover.jpg, scene_2-5 randomly sampled from unified zen_cover_pool
   if (sceneFiles.length <= 1) {
-    const defaultScenesDir = path.join(findRepoRoot(__dirname), 'assets', 'default_scenes');
+    const repoRoot = findRepoRoot(__dirname);
+    const poolDir = path.join(repoRoot, 'assets', 'zen_cover_pool');
+    const sourceDir = fs.existsSync(poolDir) ? poolDir : path.join(repoRoot, 'assets', 'default_scenes');
     const scene1Dest = path.join(folder, 'scene_1.jpg');
     if (fs.existsSync(coverPath) && !fs.existsSync(scene1Dest)) {
       fs.copyFileSync(coverPath, scene1Dest);
     }
-    if (fs.existsSync(defaultScenesDir)) {
-      const defaults = fs.readdirSync(defaultScenesDir).filter(f => /^scene[_-]?\d+\.jpg$/i.test(f));
-      for (const df of defaults) {
-        const dest = path.join(folder, df);
-        if (!fs.existsSync(dest)) {
-          fs.copyFileSync(path.join(defaultScenesDir, df), dest);
+    if (fs.existsSync(sourceDir)) {
+      const candidates = fs.readdirSync(sourceDir).filter(f => /\.(jpg|jpeg|png)$/i.test(f));
+      // Fisher-Yates shuffle for random distinct scene sampling
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+      for (let idx = 2; idx <= 5; idx++) {
+        const dest = path.join(folder, `scene_${idx}.jpg`);
+        if (!fs.existsSync(dest) && candidates.length > 0) {
+          const picked = candidates[(idx - 2) % candidates.length];
+          fs.copyFileSync(path.join(sourceDir, picked), dest);
         }
       }
     }
