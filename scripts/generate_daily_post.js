@@ -2,10 +2,10 @@
  * 心茶記 (Mind Tea Journal) · 全自動每日專欄產製腳本
  * 當晨間排程發現當日尚未有新文章時，自動執行：
  * 1. 盤點近 30 天主題（防重複）與近期教練反饋
- * 2. 依六大開頭模型輪替，調用 Gemini 2.5 Flash 撰寫中英雙語專欄（含茶禪思維對比卡）
- * 3. 生成/選取東方茶禪封面圖並歸檔
- * 4. 產製 13 項社群資產與 9:16 短影音
- * 5. 執行兩岸繁簡 Linter 與全站 QA 稽核
+ * 2. 依六大開頭模型輪替，中英文分離調用 Gemini 2.5 Flash 撰寫 1,800–2,400 字五步深度專欄
+ * 3. 程式化結構驗收 (validateChineseArticle)：不合格自動重試，絕不放行大綱縮水版
+ * 4. 生成/選取東方茶禪封面圖並歸檔
+ * 5. 產製 13 項社群資產與 9:16 短影音，執行兩岸繁簡 Linter 與 QA 稽核
  */
 
 const fs = require('fs');
@@ -59,13 +59,177 @@ function getRecentCoachFeedback(limit = 8) {
 }
 
 const OPENING_MODELS = [
-  '模型 1：現場微對話 / 留白切入（以真實教練或生活對話開場，不說教）',
-  '模型 2：畫面定格 / 感官白描切入（聚焦光影、氣味、身體微動作）',
+  '模型 1：現場微對話 / 留白切入（以真實教練與來訪者的微對話開場，嚴禁使用「客户端」，請稱呼「来访者」或「伙伴」）',
+  '模型 2：畫面定格 / 感官白描切入（聚焦光影、氣味、身體微動作與場景細節）',
   '模型 3：反直覺觀點 / 認知翻轉切入（打破常見迷思，提出深刻心理機制）',
   '模型 4：客觀現象白描 / 人類心智觀察（以第三人稱觀察普遍心理慣性）',
   '模型 5：哲人思想 / 詩意隱喻切入（以自然茶禪意象隱喻心理狀態）',
-  '模型 6：身心覺受 / 落地共振切入（從胸口、呼吸、肩膀緊繃等身體訊號切入）'
+  '模型 6：身心覺受 / 落地共振切入（從胸口、呼吸、肩膀緊繃等身體訊號切入，禁止使用第二人稱設問）'
 ];
+
+function normalizeMarkdownBlocks(body) {
+  if (!body) return '';
+  let text = body.replace(/^[ \t]+>/gm, '>');
+  text = text.replace(/^(🌲\s*\*\*心智框架)/gm, '> $1');
+  text = text.replace(/^(🌿\s*\*\*心茶[记記])/gm, '> $1');
+  text = text.replace(/^(☕\s*\*\*心茶金句)/gm, '> $1');
+  return text;
+}
+
+/**
+ * 程式化驗收中文文章是否真正落實五步結構與格式鐵律
+ */
+function validateChineseArticle(body) {
+  const errors = [];
+  if (!body || body.length < 1600) {
+    errors.push(`字數過短 (${body ? body.length : 0} 字，規定至少 1,600 字以上深度長文)`);
+  }
+
+  const opening = (body || '').slice(0, 90);
+  if (/你是否曾|你有没有过|你一定遇过|你是不是经常/.test(opening)) {
+    errors.push('開頭違反防疲勞鐵律（不得使用「你是否曾 / 你有没有过」等第二人稱設問開場）');
+  }
+
+  if (/客户端/.test(body)) {
+    errors.push('出現生硬機翻詞「客户端」，請改用「来访者」或「伙伴」');
+  }
+
+  if (/<div|<table|<ol|```mermaid/i.test(body)) {
+    errors.push('包含禁止的原生 HTML 標籤或 Mermaid 語法');
+  }
+
+  const h3Count = (body.match(/^###\s+/gm) || []).length;
+  if (h3Count < 3) {
+    errors.push(`缺少標準 ### 章節小標 (僅 ${h3Count} 個，需至少 3 個)`);
+  }
+
+  if (!/>\s*🌲\s*\*\*心智框架[对對]比/.test(body) || !/思维焦点|思維焦點/.test(body) || !/实际结果|實際結果/.test(body)) {
+    errors.push('「茶禪思維對比卡」未完整落實標準 `>` 引用塊與「・思维焦点 / ・情绪状态 / ・实际结果」條列');
+  }
+
+  if (!/>\s*🌿\s*\*\*心茶[记記]/.test(body)) {
+    errors.push('步驟三「教練覺察提問」未包在標準 `>` 引用塊內（該行必須以 `> 🌿 **心茶记` 開頭）');
+  }
+
+  if (!/>\s*☕\s*\*\*心茶金句/.test(body)) {
+    errors.push('步驟五「溫潤金句收尾」未包在標準 `>` 引用塊內（該行必須以 `> ☕ **心茶金句` 開頭）');
+  }
+
+  return errors;
+}
+
+function parseStructuredSections(raw) {
+  if (!raw) return null;
+  const extract = (tag) => {
+    const regex = new RegExp(`===${tag}===\\s*([\\s\\S]*?)(?====[A-Z_]+===|$)`, 'i');
+    const m = raw.match(regex);
+    return m ? m[1].trim() : '';
+  };
+  const slug = extract('SLUG').replace(/[^a-z0-9-]/gi, '').toLowerCase();
+  const title_zh = extract('TITLE').replace(/^["']|["']$/g, '');
+  const categories_zh = extract('CATEGORIES').split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  const tags_zh = extract('TAGS').split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  const cover_prompt = extract('COVER_PROMPT');
+  const body_zh = extract('BODY');
+  if (!slug || !title_zh || !body_zh) return null;
+  return { slug, title_zh, categories_zh, tags_zh, cover_prompt, body_zh };
+}
+
+function parseEnglishSections(raw) {
+  if (!raw) return null;
+  const extract = (tag) => {
+    const regex = new RegExp(`===${tag}===\\s*([\\s\\S]*?)(?====[A-Z_]+===|$)`, 'i');
+    const m = raw.match(regex);
+    return m ? m[1].trim() : '';
+  };
+  const title_en = extract('TITLE').replace(/^["']|["']$/g, '');
+  const categories_en = extract('CATEGORIES').split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  const tags_en = extract('TAGS').split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  const body_en = extract('BODY');
+  if (!title_en || !body_en) return null;
+  return { title_en, categories_en, tags_en, body_en };
+}
+
+async function generateChineseDraft({ recentPosts, recentFeedback, openingModel, forcedSlug, forcedTopic, retryHint }) {
+  const prompt = `你是《心茶記》(Mind Tea Journal) 的首席 ICF 專業教練主筆。請為創辦人 Sunny 教練撰寫一篇雜誌級深度中文專欄（**目標字數：1,800 到 2,400 個簡體中文字**，嚴禁寫成精簡摘要或大綱）。
+
+${forcedTopic ? `【指定主題方向】\n請圍繞以下主題撰寫：${forcedTopic}\n` : ''}
+${forcedSlug ? `【指定 Slug】請務必使用 slug: "${forcedSlug}"\n` : ''}
+【強制遵循規範】
+1. 避開近 30 天已發布的主題（嚴禁重複）：
+${recentPosts.slice(0, 12).map(p => `- ${p.title}`).join('\n')}
+
+2. 近期教練反饋參考（ICF 去說教、不帶主觀預設立場的提問原則）：
+${recentFeedback.map(f => `- ${f}`).join('\n')}
+
+3. 本篇強制開頭模型：${openingModel}
+   - **絕對禁止**在開頭前 100 字使用「你是否曾」「你有没有过」「你一定遇过」等第二人稱設問句！
+   - **絕對禁止**使用「客户端」一詞，來訪的對話對象一律稱「来访者」或「伙伴」。
+4. 嚴格落實「五步結構」與 Markdown 格式範式（每步之間以 \`---\` 分隔，共 1,800–2,400 字）：
+   - **第一步（開頭切入，約 300–400 字）**：用指定開頭模型描繪具象的生活或教練現場，引出核心張力。
+   - **第二步（\`### 一、...\` 底層心理機制拆解，約 600–800 字）**：深入拆解行為背後的心理防衛、信念假設與真實代價，並附上**完整茶禪思維對比卡**（每行最前面務必加上 \`>\`）：
+> 🌲 **心智框架对比：[主題名稱]**
+>
+> ❌ **旧惯性（[別名 · 4字]）**
+> ・思维焦点：...
+> ・情绪状态：...
+> ・实际结果：...
+>
+> 💡 **愿景框架（[別名 · 4字]）**
+> ・思维焦点：...
+> ・情绪状态：...
+> ・实际结果：...
+   - **第三步（\`### 二、...\` 覺察空間與有力提問，約 350–450 字）**：先鋪陳觀點轉換，再附上標準引用塊提問卡（每行最前面務必加上 \`>\`，去說教、純粹留白）：
+> 🌿 **心茶记 · 教练觉察提问：**
+>
+> 1. **“...”**
+> 2. **“...”**
+   - **第四步（\`### 三、今日茶席微步实验：...\`，約 350–450 字）**：設計具體可執行的 1.、2.、3. 三步茶席微行動實驗，並有一段溫暖收束文字。
+   - **第五步（溫潤金句收尾）**：獨立成段並包在引用塊內（每行最前面務必加上 \`>\`）：
+> ☕ **心茶金句：**  
+> **...**
+5. 語言：100% 簡體中文，嚴禁出現任何 HTML 標籤（\`<div>\`, \`<table>\`, \`<ol>\`）或 Mermaid 語法。
+${retryHint ? `\n⚠️ 【前次草稿退件原因，本次務必修正】：\n${retryHint}\n` : ''}
+請嚴格按照以下分隔標記格式直接輸出內容（不要使用 JSON，不要包裹在代碼塊內）：
+===SLUG===
+english-kebab-case-slug
+===TITLE===
+简体中文标题
+===CATEGORIES===
+自我觉察, 核心信念
+===TAGS===
+标签1, 标签2, ICF专业教练, 心茶记
+===COVER_PROMPT===
+Detailed 16:9 Zen tea photography prompt in English, ceramic teacup, steam, natural wood, morning light, zero text
+===BODY===
+完整 1800-2400 字简体中文正文（不含 frontmatter）`;
+
+  const raw = await callGemini(prompt, '你是《心茶記》首席 ICF 教練主筆。請務必寫出 1,800–2,400 字的完整深度長文，並嚴格使用 ===TAG=== 分隔格式輸出。', 2);
+  return parseStructuredSections(raw);
+}
+
+async function generateEnglishAdaptation(zhArticle) {
+  const prompt = `Translate and adapt the following Chinese coaching essay into **High School English Level** (warm, natural, clear everyday English, like a thoughtful friend chatting beside a tea table — strictly NO obscure academic vocabulary).
+
+Preserve the exact 5-step structure, all \`###\` subheadings, the \`> 🌲 **Mental Model Comparison:**\` blockquote, the \`> 🌿 **Mind Tea · Coaching Reflection:**\` blockquote, the 3-step micro-experiment, and the closing \`> ☕ **Mind Tea Quote:**\` blockquote. Keep zero HTML tags.
+
+Chinese Title: ${zhArticle.title_zh}
+Chinese Body:
+${zhArticle.body_zh}
+
+Output strictly using the following section tags (no JSON):
+===TITLE===
+High School English Title
+===CATEGORIES===
+Self-Awareness, Core-Beliefs
+===TAGS===
+Tag1, Tag2, ICF-Coaching, Mind-Tea-Journal
+===BODY===
+Full English body (no frontmatter)`;
+
+  const raw = await callGemini(prompt, 'You are an ICF coaching bilingual editor writing in warm, accessible high-school-level English. Output using ===TAG=== sections only.', 2);
+  return parseEnglishSections(raw);
+}
 
 async function generateCoverImage(prompt, destPath) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -95,7 +259,6 @@ async function generateCoverImage(prompt, destPath) {
     }
   }
 
-  // Fallback: copy from assets/default_scenes/
   const defaultDir = path.join(ROOT_DIR, 'assets', 'default_scenes');
   if (fs.existsSync(defaultDir)) {
     const imgs = fs.readdirSync(defaultDir).filter(f => /\.(jpg|jpeg|png)$/i.test(f));
@@ -112,80 +275,75 @@ async function generateCoverImage(prompt, destPath) {
 async function generateDailyPost(options = {}) {
   const dateStr = options.date || getTodayString();
   const dryRun = Boolean(options.dryRun);
+  const forcedSlug = options.slug;
+  const forcedTopic = options.topic;
 
-  console.log(`\n=== 開始全自動產製 ${dateStr} 專欄文章 (dryRun=${dryRun}) ===`);
+  console.log(`\n=== 開始全自動產製 ${dateStr} 五步深度專欄 (dryRun=${dryRun}) ===`);
 
   const recentPosts = getRecentPostsSummary(30);
   const recentFeedback = getRecentCoachFeedback(6);
   const dayNum = parseInt(dateStr.split('-')[2], 10) || 1;
   const openingModel = OPENING_MODELS[dayNum % OPENING_MODELS.length];
 
-  const prompt = `請為《心茶記》(Mind Tea Journal) 創辦人 Sunny 教練（ICF 專業教練）撰寫一篇全新的中英雙語專欄文章。
+  let zhArticle = null;
+  let retryHint = '';
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    console.log(`✍️ [主筆生成 第 ${attempt}/3 次嘗試] 開頭模型：${openingModel.split('（')[0]}`);
+    const candidate = await generateChineseDraft({
+      recentPosts,
+      recentFeedback,
+      openingModel,
+      forcedSlug,
+      forcedTopic,
+      retryHint
+    });
 
-【強制遵循規範】
-1. 避開近 30 天已發布的主題（嚴禁重複）：
-${recentPosts.slice(0, 12).map(p => `- ${p.title}`).join('\n')}
+    if (!candidate || !candidate.body_zh || !candidate.title_zh) {
+      retryHint = '前次輸出無法解析為包含 title_zh 與 body_zh 的結構化標記，請確保輸出完整。';
+      continue;
+    }
 
-2. 近期教練反饋參考（請務必遵守 ICF 去說教、不帶主觀預設立場的提問原則）：
-${recentFeedback.map(f => `- ${f}`).join('\n')}
+    candidate.body_zh = normalizeMarkdownBlocks(candidate.body_zh);
+    const errors = validateChineseArticle(candidate.body_zh);
+    if (errors.length === 0) {
+      zhArticle = candidate;
+      console.log(`✅ 中文深度結構驗收通過！（正文 ${candidate.body_zh.length} 字）`);
+      break;
+    }
 
-3. 本篇強制開頭模型：${openingModel}
-   - 嚴禁使用「你有沒有過這樣的時刻？」或「你一定遇過這種情況：」開場！
-4. 五步結構：生活/教練現場切入 -> 底層心理機制拆解 -> 茶禪思維對比卡 -> 教練覺察提問（留白、無主觀誘導） -> 溫和微步實驗與茶禪金句。
-5. 嚴格排版鐵律：
-   - 嚴禁出現任何 HTML 標籤（如 <div>, <ol>, <table>）或 Mermaid 語法！
-   - 必須使用標準 Markdown 引用塊 \`>\` 撰寫「🌲 **心智框架对比：...**」（含 ❌ 舊慣性 vs 💡 願景框架）以及「🌿 **心茶记 · 教练觉察提问：**」。
-6. 語言規範：
-   - 中文版（body_zh, title_zh）：100% 簡體中文。
-   - 英文版（body_en, title_en）：高中生英文程度，平實自然温暖，如朋友在茶几旁對話，禁止艱澀冷僻學術詞彙。
-
-請嚴格輸出純 JSON 格式（不要包裹在 markdown 代碼塊外，直接輸出合法 JSON 物件），包含以下欄位：
-{
-  "slug": "english-kebab-case-slug",
-  "title_zh": "简体中文标题",
-  "title_en": "High School English Title",
-  "categories_zh": ["自我觉察", "核心信念"],
-  "tags_zh": ["标签1", "标签2", "ICF专业教练", "心茶记"],
-  "categories_en": ["Self-Awareness", "Core-Beliefs"],
-  "tags_en": ["Tag1", "Tag2", "ICF-Coaching", "Mind-Tea-Journal"],
-  "body_zh": "完整简体中文正文（不含 frontmatter）",
-  "body_en": "Full English body (no frontmatter)",
-  "cover_prompt": "Detailed 16:9 Zen tea photography prompt in English, ceramic teacup, steam, natural wood, morning light, zero text"
-}`;
-
-  const rawReply = await callGemini(prompt, '你是《心茶記》首席 ICF 教練主筆與雙語內容總監。只輸出合法 JSON。', 2);
-  if (!rawReply) {
-    throw new Error('Gemini API 無法產生文章內容');
+    console.warn(`⚠️ 草稿結構驗收未過 (${errors.length} 項)：\n - ${errors.join('\n - ')}`);
+    retryHint = errors.join('；');
   }
 
-  const jsonMatch = rawReply.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) {
-    throw new Error('Gemini 回傳內容非合法 JSON 格式');
+  if (!zhArticle) {
+    throw new Error('連續 3 次產製均未通過五步深度結構驗收');
   }
 
-  const article = JSON.parse(jsonMatch[0]);
-  if (!article.slug || !article.title_zh || !article.body_zh || !article.body_en) {
-    throw new Error('Gemini JSON 缺少必要欄位');
+  const slug = forcedSlug || zhArticle.slug;
+  console.log('🌐 正在獨立適配高中程度英文版...');
+  const enArticle = await generateEnglishAdaptation(zhArticle);
+  if (!enArticle || !enArticle.body_en) {
+    throw new Error('英文版適配生成失敗');
   }
 
   const zhFrontmatter = `---
 layout: post
-title: "${article.title_zh.replace(/"/g, '\\"')}"
+title: "${zhArticle.title_zh.replace(/"/g, '\\"')}"
 date: ${dateStr} 08:00:00 +0800
-categories: [${(article.categories_zh || ['自我觉察']).join(', ')}]
-tags: [${(article.tags_zh || ['ICF专业教练', '心茶记']).join(', ')}]
-permalink: /post/${article.slug}/
+categories: [${(zhArticle.categories_zh || ['自我觉察']).join(', ')}]
+tags: [${(zhArticle.tags_zh || ['ICF专业教练', '心茶记']).join(', ')}]
+permalink: /post/${slug}/
 ---
 
 `;
 
   const enFrontmatter = `---
 layout: post
-title: "${article.title_en.replace(/"/g, '\\"')}"
+title: "${enArticle.title_en.replace(/"/g, '\\"')}"
 date: ${dateStr} 08:00:00 +0800
-categories: [${(article.categories_en || ['Self-Awareness']).join(', ')}]
-tags: [${(article.tags_en || ['ICF-Coaching', 'Mind-Tea-Journal']).join(', ')}]
-permalink: /post/${article.slug}/
+categories: [${(enArticle.categories_en || ['Self-Awareness']).join(', ')}]
+tags: [${(enArticle.tags_en || ['ICF-Coaching', 'Mind-Tea-Journal']).join(', ')}]
+permalink: /post/${slug}/
 lang: en
 ---
 
@@ -194,21 +352,19 @@ lang: en
   if (dryRun) {
     const dryDir = path.join(ROOT_DIR, '_drafts', 'dry_run_test');
     if (!fs.existsSync(dryDir)) fs.mkdirSync(dryDir, { recursive: true });
-    fs.writeFileSync(path.join(dryDir, `${dateStr}-${article.slug}.md`), zhFrontmatter + article.body_zh.trim() + '\n', 'utf8');
-    fs.writeFileSync(path.join(dryDir, `${dateStr}-${article.slug}-en.md`), enFrontmatter + article.body_en.trim() + '\n', 'utf8');
-    console.log(`✅ [Dry-Run] 測試文章已成功產製於 ${dryDir}`);
-    return { slug: article.slug, title: article.title_zh, dryRun: true };
+    fs.writeFileSync(path.join(dryDir, `${dateStr}-${slug}.md`), zhFrontmatter + zhArticle.body_zh.trim() + '\n', 'utf8');
+    fs.writeFileSync(path.join(dryDir, `${dateStr}-${slug}-en.md`), enFrontmatter + enArticle.body_en.trim() + '\n', 'utf8');
+    console.log(`✅ [Dry-Run] 五步深度雙語文章已成功產製於 ${dryDir}（中文 ${zhArticle.body_zh.length} 字）`);
+    return { slug, title: zhArticle.title_zh, length: zhArticle.body_zh.length, dryRun: true };
   }
 
-  const zhPath = path.join(ROOT_DIR, '_posts', `${dateStr}-${article.slug}.md`);
-  const enPath = path.join(ROOT_DIR, '_posts', `${dateStr}-${article.slug}-en.md`);
-  fs.writeFileSync(zhPath, zhFrontmatter + article.body_zh.trim() + '\n', 'utf8');
-  fs.writeFileSync(enPath, enFrontmatter + article.body_en.trim() + '\n', 'utf8');
+  const zhPath = path.join(ROOT_DIR, '_posts', `${dateStr}-${slug}.md`);
+  const enPath = path.join(ROOT_DIR, '_posts', `${dateStr}-${slug}-en.md`);
+  fs.writeFileSync(zhPath, zhFrontmatter + zhArticle.body_zh.trim() + '\n', 'utf8');
+  fs.writeFileSync(enPath, enFrontmatter + enArticle.body_en.trim() + '\n', 'utf8');
 
-  // 產製 13 項社群包
   execSync(`node .agents/skills/mindtea-publish/scripts/generate_social_package.js "${zhPath}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
 
-  // 找到剛建立的社群目錄
   const socialDir = path.join(ROOT_DIR, 'social_posts');
   const targetDirName = fs.readdirSync(socialDir)
     .filter(f => f.startsWith(`${dateStr}_`) && fs.statSync(path.join(socialDir, f)).isDirectory())
@@ -216,19 +372,23 @@ lang: en
     .reverse()[0];
 
   if (targetDirName) {
-    const tmpCover = path.join(ROOT_DIR, '_drafts', `${article.slug}_cover.jpg`);
-    await generateCoverImage(article.cover_prompt || 'Zen ceramic teacup with gentle steam on weathered natural wood table at dawn, morning sunlight', tmpCover);
-    if (fs.existsSync(tmpCover)) {
-      execSync(`node .agents/skills/zen-cover-designer/scripts/archive_cover.js "${tmpCover}" "${article.slug}" "${targetDirName}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
-      fs.unlinkSync(tmpCover);
+    const coverDest = path.join(socialDir, targetDirName, 'cover.jpg');
+    if (!fs.existsSync(coverDest)) {
+      const tmpCover = path.join(ROOT_DIR, '_drafts', `${slug}_cover.jpg`);
+      await generateCoverImage(zhArticle.cover_prompt || 'Zen ceramic teacup with gentle steam on weathered natural wood table at dawn, morning sunlight', tmpCover);
+      if (fs.existsSync(tmpCover)) {
+        execSync(`node .agents/skills/zen-cover-designer/scripts/archive_cover.js "${tmpCover}" "${slug}" "${targetDirName}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
+        fs.unlinkSync(tmpCover);
+      }
     }
     execSync(`node .agents/skills/mindtea-publish/scripts/render_short_video.js "social_posts/${targetDirName}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
     execSync(`node .agents/skills/cross-strait-localization/scripts/lint_social_posts.js "${targetDirName}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
   }
 
   return {
-    slug: article.slug,
-    title: article.title_zh,
+    slug,
+    title: zhArticle.title_zh,
+    length: zhArticle.body_zh.length,
     zhPath,
     enPath,
     targetDirName
@@ -239,8 +399,13 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
   const dateIdx = args.indexOf('--date');
+  const slugIdx = args.indexOf('--slug');
+  const topicIdx = args.indexOf('--topic');
   const date = dateIdx !== -1 ? args[dateIdx + 1] : undefined;
-  generateDailyPost({ date, dryRun })
+  const slug = slugIdx !== -1 ? args[slugIdx + 1] : undefined;
+  const topic = topicIdx !== -1 ? args[topicIdx + 1] : undefined;
+
+  generateDailyPost({ date, dryRun, slug, topic })
     .then(res => {
       console.log('🎉 每日自動產製完成:', JSON.stringify(res));
     })
@@ -250,4 +415,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { generateDailyPost };
+module.exports = { generateDailyPost, validateChineseArticle };
