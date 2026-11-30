@@ -162,6 +162,7 @@ async function runDailyPipeline() {
         if (status) {
           execSync(`git commit -m "publish(${todayStr}): ${post.slug}"`, { cwd: ROOT_DIR });
         }
+        execSync('git pull --rebase origin main', { cwd: ROOT_DIR });
         execSync('git push origin main', { cwd: ROOT_DIR });
         fs.writeFileSync(stateFilePath, JSON.stringify({
           date: todayStr,

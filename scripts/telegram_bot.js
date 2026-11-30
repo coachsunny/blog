@@ -37,21 +37,21 @@ const API_BASE = `https://api.telegram.org/bot${BOT_TOKEN}`;
 /**
  * 調用 Google 官方 Gemini 2.5 Flash 大腦進行即時語意推理（含 45s 超時與自動重試）
  */
-async function callGemini(userPrompt, systemPrompt = '', retries = 1) {
+async function callGemini(userPrompt, systemPrompt = '', retries = 1, history = []) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
     return null;
   }
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-  const payload = {
-    contents: [
-      {
-        role: 'user',
-        parts: [{ text: userPrompt }]
-      }
-    ]
-  };
+  const contents = [
+    ...history,
+    {
+      role: 'user',
+      parts: [{ text: userPrompt }]
+    }
+  ];
+  const payload = { contents };
 
   if (systemPrompt) {
     payload.systemInstruction = {
@@ -267,15 +267,32 @@ async function editMessageText(chatId, messageId, text, replyMarkup = null) {
 async function startListeningForApproval(onApprove) {
   if (!BOT_TOKEN) return;
   console.log('[Telegram] 開始監聽手機端指令與按鈕點擊...');
+  const offsetPath = path.resolve(__dirname, '../_drafts/telegram_offset.json');
   let offset = 0;
+  try {
+    if (fs.existsSync(offsetPath)) {
+      offset = JSON.parse(fs.readFileSync(offsetPath, 'utf8')).offset || 0;
+    }
+  } catch {}
+  const chatHistory = [];
 
   const poll = async () => {
     try {
       const res = await fetch(`${API_BASE}/getUpdates?offset=${offset}&timeout=30`);
       const data = await res.json();
+      if (!data.ok && data.error_code === 409) {
+        console.warn('[Telegram] 偵測到另一個輪詢實例 (409 Conflict)，5 秒後重試...');
+        setTimeout(poll, 5000);
+        return;
+      }
       if (data.ok && Array.isArray(data.result)) {
         for (const update of data.result) {
           offset = update.update_id + 1;
+          try {
+            const dDir = path.dirname(offsetPath);
+            if (!fs.existsSync(dDir)) fs.mkdirSync(dDir, { recursive: true });
+            fs.writeFileSync(offsetPath, JSON.stringify({ offset }), 'utf8');
+          } catch {}
 
           // 處理按鈕點擊 (Callback Query)
           if (update.callback_query) {
@@ -400,7 +417,12 @@ async function startListeningForApproval(onApprove) {
                       `永久連結：${postUrl}\n\n` +
                       `請牢記你的職責，以專業、沉穩、尊重創辦人的執行長身分直接回答 Sunny 教練！`;
 
-                    intelligentReply = await callGemini(userText, systemPrompt);
+                    intelligentReply = await callGemini(userText, systemPrompt, 1, chatHistory);
+                    if (intelligentReply) {
+                      chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+                      chatHistory.push({ role: 'model', parts: [{ text: intelligentReply }] });
+                      while (chatHistory.length > 12) chatHistory.shift();
+                    }
                   } catch (e) {
                     console.warn('[Gemini] 推理略過:', e.message);
                   }

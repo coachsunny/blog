@@ -312,15 +312,28 @@ function renderShortVideo(targetFolder) {
   let cmd = '';
   if (sceneFiles.length > 1) {
     console.log(`🎞️ 偵測到 ${sceneFiles.length} 個分鏡素材，執行多場景混剪拼接...`);
-    // Determine audio duration
-    let dur = 55.0;
+    // Determine exact audio duration using ffprobe (never silently default to 55s!)
+    let dur = null;
     try {
-      const probeOut = execSync(`"${ffmpeg}" -i "${voiceFileName}" 2>&1`, { cwd: folder }).toString();
-      const m = probeOut.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
-      if (m) {
-        dur = parseInt(m[1]) * 3600 + parseInt(m[2]) * 60 + parseFloat(m[3]);
+      const ffprobeBin = ffmpeg.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1');
+      const probeCmd = `"${ffprobeBin}" -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${voiceFileName}"`;
+      const probeOut = execSync(probeCmd, { cwd: folder }).toString().trim();
+      const parsed = parseFloat(probeOut);
+      if (!Number.isNaN(parsed) && parsed > 1) {
+        dur = parsed;
       }
-    } catch(e) {}
+    } catch (e) {
+      // Fallback: ffmpeg exits 1 without output, so read stderr/stdout from error
+      const out = (e.stdout ? e.stdout.toString() : '') + (e.stderr ? e.stderr.toString() : '');
+      const m = out.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+      if (m) {
+        dur = parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseFloat(m[3]);
+      }
+    }
+    if (!dur || dur <= 1) {
+      throw new Error(`無法讀取旁白音訊實際時長 (${voiceFileName})，中止渲染以防音畫不同步！`);
+    }
+    console.log(`⏱️ 旁白實際時長: ${dur.toFixed(2)} 秒，5 組分鏡將精準平均分配時間。`);
 
     const transDur = 1.0; // 1.0s smooth crossfade transition
     const extraTime = (sceneFiles.length - 1) * transDur;

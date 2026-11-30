@@ -246,6 +246,22 @@ function lintDirectory(dirPath, repoRoot) {
   }
 
   // 5. Check cover image synchronization in social_assets
+  // 6. Check short_video.mp4 vs voiceover_coach.mp3 duration sync
+  const videoPath = path.join(dirPath, 'short_video.mp4');
+  const voicePath = path.join(dirPath, 'voiceover_coach.mp3');
+  if (fs.existsSync(videoPath) && fs.existsSync(voicePath)) {
+    try {
+      const { execSync } = require('child_process');
+      const vOut = execSync(`ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${videoPath}"`).toString().trim();
+      const aOut = execSync(`ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${voicePath}"`).toString().trim();
+      const vDur = parseFloat(vOut);
+      const aDur = parseFloat(aOut);
+      if (!Number.isNaN(vDur) && !Number.isNaN(aDur) && Math.abs(vDur - aDur) > 1.5) {
+        errors.push(`[短影音音畫不同步] short_video.mp4 (${vDur.toFixed(1)}s) 與旁白 voiceover_coach.mp3 (${aDur.toFixed(1)}s) 時長落差過大！`);
+      }
+    } catch (e) {}
+  }
+
   const coverPath = path.join(dirPath, 'cover.jpg');
   if (fs.existsSync(coverPath)) {
     const match = dirName.match(/^\d{4}-\d{2}-\d{2}_(.*)$/);

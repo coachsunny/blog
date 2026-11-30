@@ -235,27 +235,43 @@ async function generateCoverImage(prompt, destPath) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey) {
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${apiKey}`;
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          instances: [{ prompt: `${prompt}, 16:9 widescreen, no text, no watermarks, no logos, no humans` }],
-          parameters: { sampleCount: 1, aspectRatio: '16:9' }
+          contents: [
+            {
+              parts: [
+                {
+                  text: `Generate a serene 16:9 horizontal Zen tea sanctuary photograph: ${prompt}. Strict requirements: 16:9 widescreen, warm natural morning light, handcrafted ceramic teacup, gentle steam, solid wood, strictly NO text, NO watermarks, NO logos, NO humans.`
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            responseModalities: ['IMAGE'],
+            imageConfig: { aspectRatio: '16:9' }
+          }
         }),
-        signal: AbortSignal.timeout(45000)
+        signal: AbortSignal.timeout(60000)
       });
       if (res.ok) {
         const data = await res.json();
-        const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
-        if (b64) {
-          fs.writeFileSync(destPath, Buffer.from(b64, 'base64'));
-          console.log('✅ 已透過 Imagen 3.0 生成專屬東方茶禪封面');
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+        if (imgPart) {
+          fs.writeFileSync(destPath, Buffer.from(imgPart.inlineData.data, 'base64'));
+          console.log('✅ 已透過 gemini-2.5-flash-image 生成專屬 16:9 東方茶禪封面');
           return destPath;
         }
+        console.warn('⚠️ gemini-2.5-flash-image 回應未包含圖片資料');
+      } else {
+        const errText = await res.text();
+        console.warn(`⚠️ gemini-2.5-flash-image 回傳 ${res.status}: ${errText.slice(0, 200)}`);
       }
     } catch (e) {
-      console.warn('⚠️ Imagen 生成略過，改採備援茶禪意象圖:', e.message);
+      console.warn('⚠️ 生圖請求異常，改採備援茶禪意象圖:', e.message);
     }
   }
 
