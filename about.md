@@ -284,13 +284,28 @@ description: 关于《心茶記》(心茶记 Mind Tea Journal) 与作者 Sunny �
     <h2 class="closing-title scroll-fade">想和我聊聊？</h2>
     <p class="closing-text scroll-fade">
       如果你对教练工作感兴趣，或者只是想打个招呼，<br/>
-      欢迎随时加我微信。
+      欢迎随时通过微信、LINE 或邮件与我联系（添加时请备注「心茶记」）。
     </p>
-    <div class="closing-email scroll-fade" style="cursor: default;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-      </svg>
-      微信号：Sunny196208
+    <div class="scroll-fade" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; margin-top: 1.75rem; align-items: stretch;">
+      <div style="background: rgba(107, 138, 114, 0.06); border: 1px solid rgba(107, 138, 114, 0.22); border-radius: 14px; padding: 1.25rem 1.5rem; text-align: center; min-width: 190px;">
+        <img src="{{ '/assets/wechat-qr.png' | relative_url }}" alt="Sunny 教练个人微信二维码" style="width: 112px; height: 112px; border-radius: 8px; margin-bottom: 0.65rem; object-fit: cover;" />
+        <div style="font-weight: 600; color: var(--primary-dark, #3d5a45); font-size: 0.95rem;">微信 WeChat</div>
+        <div style="color: var(--text-muted, #5c6b63); font-size: 0.88rem; margin-top: 2px;">微信号：Sunny196208</div>
+      </div>
+      <div style="background: rgba(107, 138, 114, 0.06); border: 1px solid rgba(107, 138, 114, 0.22); border-radius: 14px; padding: 1.25rem 1.5rem; text-align: center; min-width: 190px;">
+        <img src="{{ '/assets/line-qr.png' | relative_url }}" alt="Sunny 教练个人 LINE 二维码" style="width: 112px; height: 112px; border-radius: 8px; margin-bottom: 0.65rem; object-fit: cover;" />
+        <div style="font-weight: 600; color: var(--primary-dark, #3d5a45); font-size: 0.95rem;">LINE</div>
+        <div style="color: var(--text-muted, #5c6b63); font-size: 0.88rem; margin-top: 2px;">扫码加好友交流</div>
+      </div>
+    </div>
+    <div style="margin-top: 1.5rem; text-align: center;">
+      <a href="mailto:{{ site.email }}" class="closing-email scroll-fade" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;">
+          <rect width="20" height="16" x="2" y="4" rx="2"/>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+        Gmail：{{ site.email }}
+      </a>
     </div>
   </div>
 </section>
