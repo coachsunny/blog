@@ -338,12 +338,12 @@ ${secondParagraphSc ? secondParagraphSc + '\n\n' : ''}💡 核心启示与破局
 ${keyPointsText}
 
 ☕ 今日教练微思考：
-“${questionMatchSc}”
+${questionMatchSc.replace(/^["“*]+|["”*]+$/g, '').trim()}
 
 ${endingQuoteSc} 🌿
 
 ---
-🔍 完整深度长文收录于个人专栏《心茶记》（浏览器搜索「心茶记 教练」即可阅读全篇 ☕）
+☕ 这里是《心茶记》｜每日自我觉察与教练思辨笔记，欢迎在评论区聊聊你的感受
 
 ${xhsTagsFormatted}
 `;

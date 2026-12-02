@@ -178,11 +178,18 @@ function lintDirectory(dirPath, repoRoot) {
     const xhsContent = fs.readFileSync(xhsPath, 'utf8');
     const xhsLines = xhsContent.split(/\r?\n/);
     const XHS_RISK_TERMS = ['断食', '暴食', '节食', '减肥反弹', '催吐', '自残'];
+    const XHS_REDIRECT_TERMS = ['浏览器搜索', '瀏覽器搜尋', '阅读全篇', '閱讀全篇', '百度搜索'];
 
     xhsLines.forEach((line, idx) => {
       // 0-link rule
       if (/(https?:\/\/|www\.|\.com\b|\.io\b|\.org\b|\.net\b)/i.test(line)) {
         errors.push(`[小紅書外鏈違規] 06_小紅書.txt 第 ${idx + 1} 行偵測到外部連結 (平台演算法會限流): "${line.trim()}"`);
+      }
+      // Off-platform redirect wording
+      for (const redir of XHS_REDIRECT_TERMS) {
+        if (line.includes(redir)) {
+          errors.push(`[小紅書站外導流違規] 06_小紅書.txt 第 ${idx + 1} 行含有易觸發限流之導流詞 "${redir}": "${line.trim()}"`);
+        }
       }
       // Sensitive risk terms that trigger shadowban or review delay
       for (const riskWord of XHS_RISK_TERMS) {
@@ -193,9 +200,8 @@ function lintDirectory(dirPath, repoRoot) {
     });
 
     const hasBrand = xhsContent.includes('心茶記') || xhsContent.includes('心茶记');
-    const hasSearch = xhsContent.includes('搜尋') || xhsContent.includes('搜索');
-    if (!hasBrand || !hasSearch) {
-      warnings.push(`[小紅書導流提示] 06_小紅書.txt 未檢測到標準專欄搜尋引導語 (建議包含「心茶記 教練」或「心茶記 Sunny」搜尋指引)`);
+    if (!hasBrand) {
+      warnings.push(`[小紅書品牌提示] 06_小紅書.txt 建議保留《心茶记》品牌署名`);
     }
 
     // Title generic warning
