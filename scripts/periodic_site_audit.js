@@ -124,14 +124,13 @@ async function runPeriodicSiteAudit(options = {}) {
 - **HPA**（高潛力受眾 × 職場痛點 × 轉化行動）
 - **E-E-A-T**（經驗、專業、權威、信任度實體信號）
 - **SEO / AIO / GEO**（搜尋意圖、AI 摘要擷取、生成式引擎引用）
-- **AARRR 漏斗**（獲客 $\rightarrow$ 體驗激活如 \`chat.portal-coachsunny.com\` $\rightarrow$ 留存與私域沉澱）
+- **AARRR 漏斗**（獲客 $\rightarrow$ 體驗激活如站內互動微自測 / 實戰手冊領取鉤子 $\rightarrow$ 留存與 LINE/微信私域沉澱；注意：\`chat.portal-coachsunny.com\` 目前暫不開放，**嚴禁建議導流至該工具**）
 - **Hero / Hub / Help & Topic Cluster**（主題叢集與支柱頁結構）
 - **JTBD**（忙綠主管進會議室前能否帶走可執行動作）
 
 【全站真實監測數據】
 - 中文文章：${metrics.totalZh} 篇｜英文版：${metrics.totalEn} 篇（缺英文：${metrics.missingEnCount} 篇）
 - 正文含站內互連：${metrics.inBodyInternalLinks} / ${metrics.totalZh} 篇（版型自動延伸閱讀卡：${metrics.hasAutoRelatedCard ? '已啟用' : '未啟用'}）
-- 正文含 NVC AI 練習工具導流 (\`chat.portal-coachsunny.com\`)：${metrics.withChatToolLink} / ${metrics.totalZh} 篇
 - 缺少 \`description\` SEO 摘要：${metrics.missingDescription} 篇
 - 高頻主題叢集 (Top Tags)：${metrics.topClusters.join('、')}
 - 近 14 天文章平均字數：${metrics.avgRecent14Chars} 字（低於 1,500 字：${metrics.shortRecentPosts.length} 篇）
