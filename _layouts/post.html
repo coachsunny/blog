@@ -120,6 +120,18 @@ layout: default
       {{ content }}
     </div>
 
+    {% if page.lang != 'en' %}
+    <!-- AARRR 體驗激活入口：3 分鐘職場覺察微測驗 -->
+    <div style="margin: 2rem 0 0; padding: 1.15rem 1.5rem; border-radius: 12px; border: 1px solid rgba(107, 138, 114, 0.25); background: linear-gradient(135deg, rgba(107, 138, 114, 0.08), rgba(107, 138, 114, 0.02)); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.85rem;">
+      <div style="font-size: 0.96rem; color: var(--text, #2c3531); line-height: 1.5;">
+        🧭 <strong>想看清自己在高壓職場裡的慣性模式？</strong><span style="color: var(--text-muted, #5c6b63);">（3 分鐘互動微測驗）</span>
+      </div>
+      <a href="{{ '/quiz/' | relative_url }}" style="padding: 7px 16px; border-radius: 999px; background: var(--primary, #6b8a72); color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap;">
+        立即開始測驗 →
+      </a>
+    </div>
+    {% endif %}
+
     <!-- 全站自動延伸閱讀 / 站內互連推薦卡 -->
     {% if page.lang == 'en' %}
       {% assign rel_pool = site.posts | where: "lang", "en" %}

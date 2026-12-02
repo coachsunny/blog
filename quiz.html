@@ -1,0 +1,259 @@
+---
+layout: default
+title: "3 分钟职场觉察微测验 · 看清你的高压情绪惯性 | 心茶记"
+permalink: /quiz/
+description: "花 3 分钟回答 5 个真实职场情境，看见你在高压会议、跨部门沟通与深夜复盘时的潜意识惯性模式，并获取专属心茶记深度文章推荐。"
+---
+
+<section class="quiz-section" style="padding: 3.5rem 0 5rem;">
+  <div class="container" style="max-width: 760px;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+      <span style="display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(107, 138, 114, 0.12); color: var(--primary-dark, #3d5a45); font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem;">
+        🍵 心茶记 · 职场自我觉察微测验
+      </span>
+      <h1 style="font-family: var(--font-serif, serif); font-size: clamp(1.6rem, 3.5vw, 2.2rem); color: var(--text, #2c3531); line-height: 1.35; margin-bottom: 0.85rem;">
+        高压来袭时，你的内心茶席<br/>正启动哪一种自动驾驶模式？
+      </h1>
+      <p style="color: var(--text-muted, #5c6b63); font-size: 1rem; line-height: 1.7;">
+        这不是性格标签，也不是是非对错的打分。<br/>
+        选出 5 个最贴近你真实直觉的反应，看见那股暗中消耗你的隐形能量。
+      </p>
+    </div>
+
+    <!-- 测验进度条 -->
+    <div id="quizProgressWrap" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted, #5c6b63); margin-bottom: 6px;">
+        <span id="quizStepText">第 1 / 5 题</span>
+        <span id="quizPercentText">20%</span>
+      </div>
+      <div style="height: 6px; background: rgba(107, 138, 114, 0.15); border-radius: 999px; overflow: hidden;">
+        <div id="quizProgressBar" style="width: 20%; height: 100%; background: var(--primary, #6b8a72); border-radius: 999px; transition: width 0.3s ease;"></div>
+      </div>
+    </div>
+
+    <!-- 题目容器 -->
+    <div id="quizCard" style="background: var(--surface, #ffffff); border: 1px solid rgba(107, 138, 114, 0.22); border-radius: 18px; padding: 2rem; box-shadow: 0 10px 30px rgba(44, 53, 49, 0.05);">
+      <h2 id="quizQuestion" style="font-size: 1.25rem; line-height: 1.6; color: var(--text, #2c3531); margin-bottom: 1.5rem; font-weight: 600;"></h2>
+      <div id="quizOptions" style="display: flex; flex-direction: column; gap: 0.85rem;"></div>
+    </div>
+
+    <!-- 结果容器（默认隐藏） -->
+    <div id="quizResult" style="display: none; background: var(--surface, #ffffff); border: 1px solid rgba(107, 138, 114, 0.28); border-radius: 18px; padding: 2.25rem; box-shadow: 0 12px 35px rgba(44, 53, 49, 0.06);">
+      <div style="display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(107, 138, 114, 0.14); color: var(--primary-dark, #3d5a45); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.75rem;">
+        你的高压情绪惯性画像
+      </div>
+      <h2 id="resTitle" style="font-family: var(--font-serif, serif); font-size: 1.65rem; color: var(--primary-dark, #3d5a45); margin-bottom: 1rem;"></h2>
+      <p id="resDesc" style="font-size: 1.02rem; line-height: 1.8; color: var(--text, #2c3531); margin-bottom: 1.5rem;"></p>
+
+      <blockquote style="margin: 1.5rem 0; padding: 1.15rem 1.4rem; border-left: 4px solid var(--primary, #6b8a72); background: rgba(107, 138, 114, 0.07); border-radius: 0 10px 10px 0;">
+        <div style="font-weight: 600; color: var(--primary-dark, #3d5a45); margin-bottom: 0.4rem;">🌿 Sunny 教练留给你的一句觉察提问：</div>
+        <div id="resQuestion" style="font-size: 1rem; line-height: 1.7; color: var(--text, #2c3531);"></div>
+      </blockquote>
+
+      <div style="margin-top: 1.8rem;">
+        <div style="font-weight: 600; font-size: 1rem; color: var(--primary-dark, #3d5a45); margin-bottom: 0.85rem;">
+          🍵 为你精准沏好的两篇《心茶记》深度阅读：
+        </div>
+        <div id="resArticles" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+      </div>
+
+      <div style="margin-top: 2.2rem; padding-top: 1.5rem; border-top: 1px dashed rgba(107, 138, 114, 0.3); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+        <div style="font-size: 0.92rem; color: var(--text-muted, #5c6b63); line-height: 1.6;">
+          想针对这个模式与 Sunny 教练聊几句？欢迎添加个人微信或 LINE（备注「心茶记测验」）。
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="button" onclick="restartQuiz()" style="padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(107, 138, 114, 0.4); background: transparent; color: var(--primary-dark, #3d5a45); cursor: pointer; font-weight: 500;">
+            重新测验
+          </button>
+          <a href="{{ '/#articles' | relative_url }}" style="padding: 9px 20px; border-radius: 999px; background: var(--primary, #6b8a72); color: #fff; text-decoration: none; font-weight: 500;">
+            浏览全部专栏
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .quiz-opt-btn {
+    text-align: left;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid rgba(107, 138, 114, 0.25);
+    background: rgba(107, 138, 114, 0.03);
+    color: var(--text, #2c3531);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+  .quiz-opt-btn:hover {
+    border-color: var(--primary, #6b8a72);
+    background: rgba(107, 138, 114, 0.1);
+    transform: translateY(-1px);
+  }
+  .quiz-article-link {
+    display: block;
+    padding: 0.95rem 1.2rem;
+    border-radius: 10px;
+    border: 1px solid rgba(107, 138, 114, 0.25);
+    background: rgba(107, 138, 114, 0.05);
+    color: var(--text, #2c3531);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s ease;
+  }
+  .quiz-article-link:hover {
+    background: rgba(107, 138, 114, 0.12);
+  }
+</style>
+
+<script>
+  (function() {
+    const QUESTIONS = [
+      {
+        q: "1. 跨部门会议上，协作方突然把项目延误的责任推到你身上，那一刻你最先出现的反应是？",
+        options: [
+          { text: "胸口瞬间一紧，脑中立刻高速调出证据，急着当场反驳或自证清白", type: "alarm" },
+          { text: "嘴上先说“没关系我来补”，心里却委屈发堵，觉得自己又在替别人收拾烂摊子", type: "approval" },
+          { text: "马上在脑海里套用学过的沟通话术，思考“我现在该用哪一招回应才显得专业”", type: "script" }
+        ]
+      },
+      {
+        q: "2. 熬夜改完一份重要汇报发给上司，对方只回了一个冷淡的“收到”或表情包，你会？",
+        options: [
+          { text: "开始反复回想是不是哪一页写错了，整个下午都坐立难安", type: "alarm" },
+          { text: "心一下子沉下去，怀疑自己这次是不是不够优秀、让他失望了", type: "approval" },
+          { text: "告诉自己“职场本来就这样”，强迫自己立刻切换到下一项任务不去感觉它", type: "script" }
+        ]
+      },
+      {
+        q: "3. 晚上十点躺上床准备睡觉，大脑却突然安静不下来，此时脑中常浮现什么？",
+        options: [
+          { text: "不断重播白天那场不愉快的对话：“我当时要是那样回就好了……”", type: "alarm" },
+          { text: "盘点今天哪些事还没做到满分，觉得自己还不够格休息", type: "approval" },
+          { text: "想着明天还有很多事，但一想到要启动新挑战，却莫名只想先刷手机拖延", type: "script" }
+        ]
+      },
+      {
+        q: "4. 面对一个时间紧迫、但自己还没准备到“万无一失”的新项目，你通常会？",
+        options: [
+          { text: "一边焦虑deadline，一边把精力花在预防所有可能被挑剔的细节上", type: "alarm" },
+          { text: "迟迟不敢交出初稿，害怕不完美会损害别人眼中“我一直很靠谱”的形象", type: "approval" },
+          { text: "反复研究方法论和最佳实践，觉得“先多准备一点再动手”比较安全", type: "script" }
+        ]
+      },
+      {
+        q: "5. 当下属或伙伴的交付远不如你预期时，你心里最真实的声音往往是？",
+        options: [
+          { text: "一股无名火或急躁涌上来，差点忍不住直接接手重做", type: "alarm" },
+          { text: "担心连累团队口碑，最后咬着牙自己加班兜底", type: "approval" },
+          { text: "很想用教练或管理道理快速帮他“换个角度”，希望他立刻想通", type: "script" }
+        ]
+      }
+    ];
+
+    const ARCHETYPES = {
+      alarm: {
+        title: "「杏仁核警铃型」—— 高敏防御与事后反刍",
+        desc: "你在职场中反应敏锐、责任感极强，但也因此像一直开着高倍雷达。一旦遭遇推诿、冷淡或失控感，神经系统会自动启动防御与事后反复重播，让你把大量的生命能量消耗在“替昨天买单”上。",
+        question: "“当那股想立刻反驳或反复重播的冲动升起时，如果先给自己 3 秒钟松开咬紧的牙关，它原本想替你保护什么？”",
+        articles: [
+          { title: "为什么“道理都懂，临场却说不出口”？——从自动化反应到觉察回应的停顿艺术", url: "/post/from-automatic-reaction-to-conscious-response/" },
+          { title: "为什么“算了吧”反而让人更委屈？宽容不是放过别人，而是收回自己的情绪主权", url: "/post/forgiveness-as-emotional-sovereignty/" }
+        ]
+      },
+      approval: {
+        title: "「借光取暖型」—— 外向评价与完美苛责",
+        desc: "你往往是团队里最靠谱、最让人放心的人，但你的自我价值感悄悄抵押在了外界的掌声里。只要别人没给肯定或事情没到 100 分，内心就容易自我怀疑，用“加倍完美与独自兜底”来换取安全感。",
+        question: "“抛开所有人的期待与评价，今天有哪些只有你自己才知道的微小诚意与努力，是你愿意温和看见并认可的？”",
+        articles: [
+          { title: "为什么越渴望被认可，内心反而越脆弱？从向外索求评价，到向内建立稳定的自我认同", url: "/post/the-art-of-recognition-and-inner-worth/" },
+          { title: "启程凌乱，勇气自生：完美主义的迷雾，如何散去并重拾行动之光？", url: "/post/the-courage-to-begin-messy/" }
+        ]
+      },
+      script: {
+        title: "「剧本掌控型」—— 理性武装与舒适区惯性",
+        desc: "你习惯用逻辑、方法论与高超技巧把一切维持在可控范围内。但有时候，越想套用标准剧本或等待万全准备，反而让你失去了与眼前人真实相遇的松弛感，也悄悄被困在“熟悉的舒服退路”里。",
+        question: "“如果此刻先放下所有想‘搞定对方’或‘必须熟练’的念头，只是带着一点好奇心待在未知里，你会发现什么？”",
+        articles: [
+          { title: "为什么学了再多沟通技巧，一开口还是像在背台词？对话没有标准剧本，只有真实相遇", url: "/post/beyond-communication-scripts/" },
+          { title: "为何明知成长在彼岸，双脚却黏在原地？探寻潜意识阻力与舒适区深层密码", url: "/post/unconscious-resistance-comfort-zone-growth/" }
+        ]
+      }
+    };
+
+    let current = 0;
+    let scores = { alarm: 0, approval: 0, script: 0 };
+
+    function renderQuestion() {
+      const qObj = QUESTIONS[current];
+      document.getElementById('quizStepText').textContent = `第 ${current + 1} / ${QUESTIONS.length} 题`;
+      const pct = Math.round(((current + 1) / QUESTIONS.length) * 100);
+      document.getElementById('quizPercentText').textContent = `${pct}%`;
+      document.getElementById('quizProgressBar').style.width = `${pct}%`;
+      document.getElementById('quizQuestion').textContent = qObj.q;
+
+      const optWrap = document.getElementById('quizOptions');
+      optWrap.innerHTML = '';
+      qObj.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = opt.text;
+        btn.onclick = () => selectOption(opt.type);
+        optWrap.appendChild(btn);
+      });
+    }
+
+    function selectOption(type) {
+      scores[type] += 1;
+      current += 1;
+      if (current < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('quizProgressWrap').style.display = 'none';
+      document.getElementById('quizCard').style.display = 'none';
+      const resEl = document.getElementById('quizResult');
+      resEl.style.display = 'block';
+
+      const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+      const data = ARCHETYPES[winner];
+
+      document.getElementById('resTitle').textContent = data.title;
+      document.getElementById('resDesc').textContent = data.desc;
+      document.getElementById('resQuestion').textContent = data.question;
+
+      const artWrap = document.getElementById('resArticles');
+      artWrap.innerHTML = '';
+      data.articles.forEach(a => {
+        const link = document.createElement('a');
+        link.className = 'quiz-article-link';
+        link.href = a.url;
+        link.textContent = '→ ' + a.title;
+        artWrap.appendChild(link);
+      });
+
+      if (typeof gtag === 'function') {
+        gtag('event', 'quiz_complete', { archetype: winner });
+      }
+    }
+
+    window.restartQuiz = function() {
+      current = 0;
+      scores = { alarm: 0, approval: 0, script: 0 };
+      document.getElementById('quizProgressWrap').style.display = 'block';
+      document.getElementById('quizCard').style.display = 'block';
+      document.getElementById('quizResult').style.display = 'none';
+      renderQuestion();
+    };
+
+    renderQuestion();
+  })();
+</script>

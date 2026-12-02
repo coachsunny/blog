@@ -54,6 +54,8 @@ nav:
     url: /
   - title: 文章
     url: /#articles
+  - title: 觉察微测验
+    url: /quiz/
   - title: 标签
     url: /tags/
   - title: 关于
