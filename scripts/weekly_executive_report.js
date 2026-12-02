@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { loadEnv, sendMessage } = require('./telegram_bot');
+const { analyzeSiteMetrics } = require('./periodic_site_audit');
 
 loadEnv();
 
@@ -71,6 +72,27 @@ async function sendWeeklyReport() {
     }
   } catch (e) {}
 
+  let pdcaText = '• 站內互連覆蓋、工具導流與雙語進度將於週四行銷體檢納入長期追蹤。';
+  try {
+    const live = analyzeSiteMetrics();
+    const actionsLog = path.join(ROOT_DIR, '_drafts', 'growth_actions_log.jsonl');
+    if (fs.existsSync(actionsLog)) {
+      const lines = fs.readFileSync(actionsLog, 'utf8').trim().split('\n').filter(Boolean);
+      if (lines.length > 0) {
+        const last = JSON.parse(lines[lines.length - 1]);
+        const b = last.baseline || {};
+        const linkDelta = live.inBodyInternalLinks - (b.inBodyInternalLinks ?? live.inBodyInternalLinks);
+        const toolDelta = live.withChatToolLink - (b.withChatToolLink ?? live.withChatToolLink);
+        const descDelta = (b.missingDescription ?? live.missingDescription) - live.missingDescription;
+        pdcaText =
+          `• 對照上週 (${last.date}) Action 基線變化：\n` +
+          `  - 正文站內互連：${live.inBodyInternalLinks} 篇 (${linkDelta >= 0 ? '+' : ''}${linkDelta})\n` +
+          `  - AI 工具導流：${live.withChatToolLink} 篇 (${toolDelta >= 0 ? '+' : ''}${toolDelta})\n` +
+          `  - SEO 摘要缺口減少：${descDelta} 篇（剩 ${live.missingDescription} 篇）`;
+      }
+    }
+  } catch (e) {}
+
   const report =
     `📊 *【心茶記 · AI 執行長週一自主覆盤報告】*\n\n` +
     `🗓️ *統計區間*：過去 7 天\n` +
@@ -78,10 +100,8 @@ async function sendWeeklyReport() {
     posts.map(p => `  • ${p.date} (${p.chars}字)：${p.title.slice(0, 26)}...`).join('\n') + `\n\n` +
     `🛡️ *品質守門員*：${qaSummary}\n` +
     `🧠 *教練反饋學習*：本週收錄 ${feedback.recent.length} 則來自您的實戰校準指令（累計 ${feedback.total} 則）。\n\n` +
-    `💡 *系統自我進化摘要*：\n` +
-    `• 已落實五步深度結構硬性驗收（≥1,600 字與標準引用塊）。\n` +
-    `• 已修復短影音旁白語速 (-15%/-5Hz) 與音畫時長同步。\n` +
-    `• 已升級專屬封面生圖引擎與排程防呆機制。\n\n` +
+    `🎯 *行銷營運 PDCA 成效監控*：\n` +
+    `${pdcaText}\n\n` +
     `_祝 Sunny 教練新的一週心流穩定、茶香常伴！☕_`;
 
   console.log(report);
