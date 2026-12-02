@@ -120,6 +120,61 @@ layout: default
       {{ content }}
     </div>
 
+    <!-- 全站自動延伸閱讀 / 站內互連推薦卡 -->
+    {% if page.lang == 'en' %}
+      {% assign rel_pool = site.posts | where: "lang", "en" %}
+    {% else %}
+      {% assign rel_pool = site.posts | where_exp: "p", "p.lang != 'en'" %}
+    {% endif %}
+    {% assign related_posts = "" | split: "" %}
+    {% for cand in rel_pool %}
+      {% if cand.url != page.url and related_posts.size < 3 %}
+        {% assign has_match = false %}
+        {% for t in cand.tags %}
+          {% if page.tags contains t %}
+            {% assign has_match = true %}
+            {% break %}
+          {% endif %}
+        {% endfor %}
+        {% if has_match == false %}
+          {% for c in cand.categories %}
+            {% if page.categories contains c %}
+              {% assign has_match = true %}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {% if has_match %}
+          {% assign related_posts = related_posts | push: cand %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if related_posts.size < 3 %}
+      {% for cand in rel_pool %}
+        {% if cand.url != page.url and related_posts.size < 3 %}
+          {% unless related_posts contains cand %}
+            {% assign related_posts = related_posts | push: cand %}
+          {% endunless %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+    {% if related_posts.size > 0 %}
+    <div class="related-reading-card" style="margin: 2.5rem 0; padding: 1.5rem 1.75rem; border-radius: 14px; border: 1px solid rgba(107, 138, 114, 0.25); background: rgba(107, 138, 114, 0.05);">
+      <div style="font-weight: 600; font-size: 1.05rem; color: var(--primary-dark, #3d5a45); margin-bottom: 0.9rem;">
+        {% if page.lang == 'en' %}🍵 Further Reading · Deepen Your Reflection{% else %}🍵 延伸閱讀 · 與這杯茶相伴的深度覺察{% endif %}
+      </div>
+      <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem;">
+        {% for rp in related_posts %}
+        <li style="line-height: 1.5;">
+          <a href="{{ rp.url | relative_url }}" style="color: var(--text, #2c3531); text-decoration: none; font-weight: 500; border-bottom: 1px dashed rgba(107, 138, 114, 0.4); padding-bottom: 2px;">
+            → {{ rp.title }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
     <!-- 读者交流 / 微信 & LINE 社群邀请卡片 -->
     <div class="community-card">
       <div class="community-card-inner">

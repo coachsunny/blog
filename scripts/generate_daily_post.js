@@ -38,9 +38,11 @@ function getRecentPostsSummary(days = 30) {
   return files.map(file => {
     const content = fs.readFileSync(path.join(postsDir, file), 'utf8');
     const titleMatch = content.match(/title:\s*["']?([^"'\r\n]+)["']?/);
+    const slug = file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
     return {
       file,
-      title: titleMatch ? titleMatch[1] : file
+      title: titleMatch ? titleMatch[1] : file,
+      permalink: `/post/${slug}/`
     };
   });
 }
@@ -156,13 +158,17 @@ async function generateChineseDraft({ recentPosts, recentFeedback, openingModel,
 ${forcedTopic ? `【指定主題方向】\n請圍繞以下主題撰寫：${forcedTopic}\n` : ''}
 ${forcedSlug ? `【指定 Slug】請務必使用 slug: "${forcedSlug}"\n` : ''}
 【強制遵循規範】
-1. 避開近 30 天已發布的主題（嚴禁重複）：
-${recentPosts.slice(0, 12).map(p => `- ${p.title}`).join('\n')}
+1. 避開近 30 天已發布的主題（嚴禁重複），並於內文自然參照 1–2 篇站內前文（使用相對路徑 Markdown 連結 \`[文章标题](/post/slug/)\`）：
+${recentPosts.slice(0, 12).map(p => `- ${p.title}  --> 站內連結: ${p.permalink}`).join('\n')}
 
-2. 近期教練反饋參考（ICF 去說教、不帶主觀預設立場的提問原則）：
+2. 職場範例與受眾比例設定：
+   - 文章案例請**以真實職場管理、跨部門協作與中高階主管內在衝突情境為主**（不必刻意標榜過往企業頭銜，維持溫潤專業教練本色）。
+   - 來訪者／主角人物設定比例：**中高階職業女性約占 60%（如資深經理、專案負責人、跨部門主管），男性約占 40%**。
+
+3. 近期教練反饋參考（ICF 去說教、不帶主觀預設立場的提問原則）：
 ${recentFeedback.map(f => `- ${f}`).join('\n')}
 
-3. 本篇強制開頭模型：${openingModel}
+4. 本篇強制開頭模型：${openingModel}
    - **絕對禁止**在開頭前 100 字使用「你是否曾」「你有没有过」「你一定遇过」等第二人稱設問句！
    - **絕對禁止**使用「客户端」一詞，來訪的對話對象一律稱「来访者」或「伙伴」。
 4. 嚴格落實「五步結構」與 Markdown 格式範式（每步之間以 \`---\` 分隔，共 1,800–2,400 字）：
