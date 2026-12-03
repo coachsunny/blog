@@ -129,12 +129,13 @@ function parseStructuredSections(raw) {
   };
   const slug = extract('SLUG').replace(/[^a-z0-9-]/gi, '').toLowerCase();
   const title_zh = extract('TITLE').replace(/^["']|["']$/g, '');
+  const description_zh = extract('DESCRIPTION').replace(/^["']|["']$/g, '').replace(/\s+/g, ' ');
   const categories_zh = extract('CATEGORIES').split(/[,，]/).map(s => s.trim()).filter(Boolean);
   const tags_zh = extract('TAGS').split(/[,，]/).map(s => s.trim()).filter(Boolean);
   const cover_prompt = extract('COVER_PROMPT');
   const body_zh = extract('BODY');
   if (!slug || !title_zh || !body_zh) return null;
-  return { slug, title_zh, categories_zh, tags_zh, cover_prompt, body_zh };
+  return { slug, title_zh, description_zh, categories_zh, tags_zh, cover_prompt, body_zh };
 }
 
 function parseEnglishSections(raw) {
@@ -201,6 +202,8 @@ ${retryHint ? `\n⚠️ 【前次草稿退件原因，本次務必修正】：\n
 english-kebab-case-slug
 ===TITLE===
 简体中文标题
+===DESCRIPTION===
+90到120字简体中文SEO摘要（概括文章痛点与教练核心洞察）
 ===CATEGORIES===
 自我觉察, 核心信念
 ===TAGS===
@@ -398,7 +401,7 @@ date: ${dateStr} 08:00:00 +0800
 categories: [${(zhArticle.categories_zh || ['自我觉察']).join(', ')}]
 tags: [${(zhArticle.tags_zh || ['ICF专业教练', '心茶记']).join(', ')}]
 permalink: /post/${slug}/
----
+${zhArticle.description_zh ? `description: "${zhArticle.description_zh.replace(/"/g, '\\"')}"\n` : ''}---
 
 `;
 

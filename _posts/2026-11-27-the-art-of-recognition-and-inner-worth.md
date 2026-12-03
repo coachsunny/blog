@@ -5,6 +5,7 @@ date: 2026-11-27 08:00:00 +0800
 categories: [自我觉察, 核心信念]
 tags: [认可的价值, 内在力量, 自我认同, ICF专业教练, 心茶记]
 permalink: /post/the-art-of-recognition-and-inner-worth/
+description: "拆解外在评价与内在认可的心理机制。为什么越渴望被肯定内心反而越脆弱？从借光取暖转向建立稳定的自我认同与内在力量。"
 ---
 
 深夜十一点半，办公室的灯光只剩头顶这孤零零的一盏。

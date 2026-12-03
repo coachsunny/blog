@@ -1,5 +1,5 @@
 # 🍵 《心茶記》每日品質管理稽核報告 (QA Daily Report)
-**巡檢時間**：2026-12-03T09:09:03.598Z (2026/12/3)
+**巡檢時間**：2026-12-03T09:14:27.463Z (2026/12/3)
 **責任角色**：專案貼文品質管理守門人 (Antigravity QA Gatekeeper)
 
 ---
@@ -11,7 +11,7 @@
 | **首頁與語言分流** | 中文主頁 (/)、英文主頁 (/en/) 正常 |
 | **抽檢社群分發包** | 最近 10 個專案目錄 |
 | **🔴 P0 (阻斷級問題)** | **0** 項 |
-| **🟡 P1 (體驗級問題)** | **36** 項 |
+| **🟡 P1 (體驗級問題)** | **29** 項 |
 | **🟢 P2 (潤飾級問題)** | **0** 項 |
 
 ---
@@ -22,7 +22,7 @@
 ### 🔴 P0 阻斷級問題清單 (需優先排除)
 * 完美無瑕，無發現問題。
 
-### 🟡 P1 體驗級問題清單 (格式、語氣與開頭輪替) (36 項)
+### 🟡 P1 體驗級問題清單 (格式、語氣與開頭輪替) (29 項)
 * **[2026-08-07-life-purpose.md]** 偵測到潛在說教/命令詞彙: "你应该"
   * 💡 *改善微步建議*：轉化為好奇提問或邀請覺察句型（ICF去說教原則）
 * **[2026-08-16-confirmation-in-communication.md]** 偵測到潛在說教/命令詞彙: "你必须"
@@ -63,31 +63,17 @@
   * 💡 *改善微步建議*：轉化為好奇提問或邀請覺察句型（ICF去說教原則）
 * **[2026-11-27-the-art-of-recognition-and-inner-worth-en.md]** 缺少 description / excerpt 摘要
   * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
-* **[2026-11-27-the-art-of-recognition-and-inner-worth.md]** 缺少 description / excerpt 摘要
-  * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
 * **[2026-11-28-forgiveness-as-emotional-sovereignty-en.md]** 缺少 description / excerpt 摘要
-  * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
-* **[2026-11-28-forgiveness-as-emotional-sovereignty.md]** 缺少 description / excerpt 摘要
   * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
 * **[2026-11-29-the-courage-to-begin-messy-en.md]** 缺少 description / excerpt 摘要
   * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
-* **[2026-11-29-the-courage-to-begin-messy.md]** 缺少 description / excerpt 摘要
-  * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
 * **[2026-11-30-unconscious-resistance-comfort-zone-growth-en.md]** 缺少 description / excerpt 摘要
-  * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
-* **[2026-11-30-unconscious-resistance-comfort-zone-growth.md]** 缺少 description / excerpt 摘要
   * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
 * **[2026-12-01-the-art-of-not-knowing-in-coaching-en.md]** 缺少 description / excerpt 摘要
   * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
-* **[2026-12-01-the-art-of-not-knowing-in-coaching.md]** 缺少 description / excerpt 摘要
-  * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
 * **[2026-12-02-why-am-i-always-one-day-behind-the-psychology-of-lagging-emotional-time-en.md]** 缺少 description / excerpt 摘要
   * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
-* **[2026-12-02-why-am-i-always-one-day-behind-the-psychology-of-lagging-emotional-time.md]** 缺少 description / excerpt 摘要
-  * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
 * **[2026-12-03-the-quiet-cost-of-being-the-one-who-always-holds-it-together-en.md]** 缺少 description / excerpt 摘要
-  * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
-* **[2026-12-03-the-quiet-cost-of-being-the-one-who-always-holds-it-together.md]** 缺少 description / excerpt 摘要
   * 💡 *改善微步建議*：補全文章摘要以確保首頁卡片能正常提取
 * **[2026-12-03_總有人在會議裏悄悄接住一切/06_小紅書.txt]** 小紅書缺少官方引導語「心茶記 教練」
   * 💡 *改善微步建議*：補充「搜尋『心茶記 教練』即可閱讀全篇」
