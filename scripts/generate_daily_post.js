@@ -295,11 +295,53 @@ async function generateCoverImage(prompt, destPath) {
   return null;
 }
 
+function getNextPendingCoachNote() {
+  const queuePath = path.join(ROOT_DIR, '_drafts', 'coach_notes_queue.jsonl');
+  if (!fs.existsSync(queuePath)) return null;
+  const lines = fs.readFileSync(queuePath, 'utf8').trim().split('\n').filter(Boolean);
+  for (const l of lines) {
+    try {
+      const obj = JSON.parse(l);
+      if (obj && obj.status === 'pending' && obj.noteText) return obj;
+    } catch {}
+  }
+  return null;
+}
+
+function markCoachNoteUsed(noteId, slug) {
+  const queuePath = path.join(ROOT_DIR, '_drafts', 'coach_notes_queue.jsonl');
+  if (!noteId || !fs.existsSync(queuePath)) return;
+  const lines = fs.readFileSync(queuePath, 'utf8').trim().split('\n').filter(Boolean);
+  const updated = lines.map(l => {
+    try {
+      const obj = JSON.parse(l);
+      if (obj.id === noteId) {
+        obj.status = 'used';
+        obj.usedAt = new Date().toISOString();
+        obj.slug = slug;
+      }
+      return JSON.stringify(obj);
+    } catch {
+      return l;
+    }
+  });
+  fs.writeFileSync(queuePath, updated.join('\n') + '\n', 'utf8');
+}
+
 async function generateDailyPost(options = {}) {
   const dateStr = options.date || getTodayString();
   const dryRun = Boolean(options.dryRun);
   const forcedSlug = options.slug;
-  const forcedTopic = options.topic;
+  let forcedTopic = options.topic;
+  let pendingNote = null;
+
+  if (!forcedTopic) {
+    pendingNote = getNextPendingCoachNote();
+    if (pendingNote) {
+      forcedTopic = `【教練原創讀書心得與實戰洞見，請完整保留核心邏輯、對比範例與提問精神並展開成職場深度專欄】：\n${pendingNote.noteText}`;
+      console.log(`💡 偵測到教練靈感佇列待寫心得 (${pendingNote.id})，優先採用作為今日專欄主題！`);
+    }
+  }
 
   console.log(`\n=== 開始全自動產製 ${dateStr} 五步深度專欄 (dryRun=${dryRun}) ===`);
 
@@ -385,6 +427,10 @@ lang: en
   const enPath = path.join(ROOT_DIR, '_posts', `${dateStr}-${slug}-en.md`);
   fs.writeFileSync(zhPath, zhFrontmatter + zhArticle.body_zh.trim() + '\n', 'utf8');
   fs.writeFileSync(enPath, enFrontmatter + enArticle.body_en.trim() + '\n', 'utf8');
+  if (pendingNote) {
+    markCoachNoteUsed(pendingNote.id, slug);
+    console.log(`✅ 已將教練靈感 (${pendingNote.id}) 標記為已採用！`);
+  }
 
   execSync(`node .agents/skills/mindtea-publish/scripts/generate_social_package.js "${zhPath}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
 

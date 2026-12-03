@@ -413,6 +413,31 @@ async function startListeningForApproval(onApprove) {
               const typingTimer = setInterval(() => { sendChatAction('typing'); }, 4000);
 
               try {
+                // 0. 優先處理教練靈感 / 讀書心得收件匣 (/note, 靈感：, 心得：)
+                const noteMatch = userText.match(/^(?:\/note|靈感[：:]|灵感[：:]|心得[：:])\s*([\s\S]+)/i);
+                if (noteMatch && noteMatch[1].trim()) {
+                  const noteText = noteMatch[1].trim();
+                  const queuePath = path.resolve(__dirname, '../_drafts/coach_notes_queue.jsonl');
+                  const qDir = path.dirname(queuePath);
+                  if (!fs.existsSync(qDir)) fs.mkdirSync(qDir, { recursive: true });
+                  const item = {
+                    id: `note_${Date.now()}`,
+                    timestamp: new Date().toISOString(),
+                    noteText,
+                    status: 'pending'
+                  };
+                  fs.appendFileSync(queuePath, JSON.stringify(item) + '\n', 'utf8');
+                  const pendingCount = fs.readFileSync(queuePath, 'utf8').trim().split('\n').filter(Boolean)
+                    .map(l => { try { return JSON.parse(l); } catch { return null; } })
+                    .filter(x => x && x.status === 'pending').length;
+
+                  await sendMessage(
+                    `📝 *【已收入《心茶記》教練靈感收件匣】*\n\n` +
+                    `💡 *摘要*：「_${noteText.slice(0, 80)}${noteText.length > 80 ? '...' : ''}_」\n` +
+                    `📦 *目前待撰寫佇列*：共 ${pendingCount} 則\n\n` +
+                    `_明日清晨 07:30 將優先以您的這段心得為核心骨幹，展開成五步深度職場專欄！_`
+                  );
+                } else {
                 // 智慧語意判斷與意圖分流
                 const isQuery = userText.includes('？') || userText.includes('?') || userText.includes('嗎') || userText.includes('狀態') || userText.includes('進度') || userText.includes('好了');
                 const isPublishInquiry = isQuery && (userText.includes('發布') || userText.includes('發佈') || userText.includes('上線') || userText.includes('好了'));
@@ -498,6 +523,7 @@ async function startListeningForApproval(onApprove) {
                       `_如需進一步調整或換題，隨時在 Telegram 直接吩咐即可。_`
                     );
                   }
+                }
                 }
               } catch (msgErr) {
                 console.error('[Telegram] 處理教練訊息失敗:', msgErr);
