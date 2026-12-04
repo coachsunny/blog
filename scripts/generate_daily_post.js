@@ -153,7 +153,11 @@ function parseEnglishSections(raw) {
   return { title_en, categories_en, tags_en, body_en };
 }
 
-async function generateChineseDraft({ recentPosts, recentFeedback, openingModel, forcedSlug, forcedTopic, retryHint }) {
+async function generateChineseDraft({ recentPosts, recentFeedback, openingModel, isFamilyScenario, forcedSlug, forcedTopic, retryHint }) {
+  const scenarioRule = isFamilyScenario
+    ? '   - **本篇情境比例輪值（家庭 20% 比例日）**：請以**真實家庭生活、親子互動、伴侶溝通或「高成就職場人下班回家後的角色轉換」**為主要案例場景（依然保有溫潤真實的深度，不刻意標榜頭銜）。'
+    : '   - **本篇情境比例輪值（職場 80% 比例日）**：請以**真實職場管理、跨部門協作與中高階主管內在衝突情境**為主（不必刻意標榜過往企業頭銜，維持溫潤專業教練本色）。';
+
   const prompt = `你是《心茶記》(Mind Tea Journal) 的首席 ICF 專業教練主筆。請為創辦人 Sunny 教練撰寫一篇雜誌級深度中文專欄（**目標字數：1,800 到 2,400 個簡體中文字**，嚴禁寫成精簡摘要或大綱）。
 
 ${forcedTopic ? `【指定主題方向】\n請圍繞以下主題撰寫：${forcedTopic}\n` : ''}
@@ -162,9 +166,9 @@ ${forcedSlug ? `【指定 Slug】請務必使用 slug: "${forcedSlug}"\n` : ''}
 1. 避開近 30 天已發布的主題（嚴禁重複），並於內文自然參照 1–2 篇站內前文（使用相對路徑 Markdown 連結 \`[文章标题](/post/slug/)\`）：
 ${recentPosts.slice(0, 12).map(p => `- ${p.title}  --> 站內連結: ${p.permalink}`).join('\n')}
 
-2. 職場範例與受眾比例設定：
-   - 文章案例請**以真實職場管理、跨部門協作與中高階主管內在衝突情境為主**（不必刻意標榜過往企業頭銜，維持溫潤專業教練本色）。
-   - 來訪者／主角人物設定比例：**中高階職業女性約占 60%（如資深經理、專案負責人、跨部門主管），男性約占 40%**。
+2. 場景與受眾比例設定（全站總體：職場 80% / 家庭 20%）：
+${scenarioRule}
+   - 來訪者／主角人物設定比例：**中高階職業女性約占 60%，男性約占 40%**。
 
 3. 近期教練反饋參考（ICF 去說教、不帶主觀預設立場的提問原則）：
 ${recentFeedback.map(f => `- ${f}`).join('\n')}
@@ -352,15 +356,17 @@ async function generateDailyPost(options = {}) {
   const recentFeedback = getRecentCoachFeedback(6);
   const dayNum = parseInt(dateStr.split('-')[2], 10) || 1;
   const openingModel = OPENING_MODELS[dayNum % OPENING_MODELS.length];
+  const isFamilyScenario = (dayNum % 5 === 0);
 
   let zhArticle = null;
   let retryHint = '';
   for (let attempt = 1; attempt <= 3; attempt++) {
-    console.log(`✍️ [主筆生成 第 ${attempt}/3 次嘗試] 開頭模型：${openingModel.split('（')[0]}`);
+    console.log(`✍️ [主筆生成 第 ${attempt}/3 次嘗試] 場景：${isFamilyScenario ? '家庭生活 (20%)' : '職場情境 (80%)'} | ${openingModel.split('（')[0]}`);
     const candidate = await generateChineseDraft({
       recentPosts,
       recentFeedback,
       openingModel,
+      isFamilyScenario,
       forcedSlug,
       forcedTopic,
       retryHint
