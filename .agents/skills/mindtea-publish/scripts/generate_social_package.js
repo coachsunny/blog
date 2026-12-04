@@ -118,12 +118,10 @@ function generateSocialPackage(postFilePath, customFolderName) {
     const socialPostsBase = path.join(repoRoot, 'social_posts');
     if (fs.existsSync(socialPostsBase)) {
       const existingFolders = fs.readdirSync(socialPostsBase).filter(f => f.startsWith(`${postDate}_`));
-      if (existingFolders.length === 1) {
-        folderName = existingFolders[0];
-      } else if (existingFolders.length > 1) {
-        // Try finding one that matches safeTitle substring
-        const match = existingFolders.find(f => f.includes(safeTitle.slice(0, 3)));
-        if (match) folderName = match;
+      // Only reuse an existing folder if its title prefix matches the current article (prevents overwriting a 2nd post on the same day!)
+      const match = existingFolders.find(f => f.includes(safeTitle.slice(0, 4)));
+      if (match) {
+        folderName = match;
       }
     }
     if (!folderName) {
