@@ -11,6 +11,20 @@ if sys.platform == 'win32':
     except Exception:
         pass
 
+async def _stream_once(text, voice, rate, pitch, out_media, out_sub):
+    communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
+    submaker = edge_tts.SubMaker()
+
+    with open(out_media, "wb") as audio_file:
+        async for chunk in communicate.stream():
+            if chunk["type"] == "audio":
+                audio_file.write(chunk["data"])
+            elif chunk["type"] in ("WordBoundary", "SentenceBoundary"):
+                submaker.feed(chunk)
+
+    with open(out_sub, "w", encoding="utf-8") as sub_file:
+        sub_file.write(submaker.get_srt())
+
 async def synthesize(text_path, out_media, out_sub):
     with open(text_path, 'r', encoding='utf-8') as f:
         text = f.read().strip()
@@ -27,22 +41,18 @@ async def synthesize(text_path, out_media, out_sub):
         for attempt in range(2):
             try:
                 print(f"[TTS] Synthesizing with {voice} (rate={rate}, pitch={pitch}, Attempt {attempt + 1}/2)...")
-                communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
-                submaker = edge_tts.SubMaker()
-
-                with open(out_media, "wb") as audio_file:
-                    async for chunk in communicate.stream():
-                        if chunk["type"] == "audio":
-                            audio_file.write(chunk["data"])
-                        elif chunk["type"] in ("WordBoundary", "SentenceBoundary"):
-                            submaker.feed(chunk)
-
-                with open(out_sub, "w", encoding="utf-8") as sub_file:
-                    sub_file.write(submaker.get_srt())
+                await asyncio.wait_for(_stream_once(text, voice, rate, pitch, out_media, out_sub), timeout=25.0)
 
                 if os.path.exists(out_media) and os.path.getsize(out_media) > 1000:
                     print(f"[TTS] Success with {voice} (rate={rate}, pitch={pitch})! Size: {os.path.getsize(out_media)} bytes")
                     return True
+            except asyncio.TimeoutError:
+                print(f"[TTS] Timeout (25s) with {voice} ({rate}, {pitch}), moving on...")
+                if os.path.exists(out_media):
+                    try:
+                        os.remove(out_media)
+                    except Exception:
+                        pass
             except Exception as e:
                 print(f"[TTS] Warning with {voice} ({rate}, {pitch}): {e}, retrying...")
                 await asyncio.sleep(1)

@@ -82,7 +82,7 @@ function synthesizeVoice(text, outAudioPath) {
     fs.writeFileSync(tmpTextFile, textForTts, 'utf8');
     try {
       const cmd = `python "${pyScript}" "${tmpTextFile}" "${outAudioPath}" "${vttPath}"`;
-      execSync(cmd, { stdio: 'inherit', env: utf8Env });
+      execSync(cmd, { stdio: 'inherit', env: utf8Env, timeout: 120000 });
       if (fs.existsSync(outAudioPath) && fs.statSync(outAudioPath).size > 1000) {
         return;
       }
@@ -373,7 +373,7 @@ function renderShortVideo(targetFolder) {
     cmd = `"${ffmpeg}" -y -loop 1 -framerate 30 -i "${coverFileName}" -i "${voiceFileName}" -filter_complex "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,eq=contrast=1.04:brightness=0.01[bg];[bg]subtitles=${assFileName}[v]" -map "[v]" -map 1:a -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest "${outVideoFileName}"`;
   }
 
-  execSync(cmd, { cwd: folder, stdio: 'inherit' });
+  execSync(cmd, { cwd: folder, stdio: 'inherit', timeout: 120000 });
 
   if (fs.existsSync(outVideo)) {
     const stat = fs.statSync(outVideo);
