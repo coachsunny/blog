@@ -252,6 +252,21 @@ function lintDirectory(dirPath, repoRoot) {
   }
 
   // 5. Check cover image synchronization in social_assets
+  // 5b. Check 08_短視頻腳本.txt does not regress to hardcoded repetitive cliché lines
+  const videoScriptPath = path.join(dirPath, '08_短視頻腳本.txt');
+  if (fs.existsSync(videoScriptPath)) {
+    const vsContent = fs.readFileSync(videoScriptPath, 'utf8');
+    const bannedCliches = [
+      '為什麼在最在乎的人面前，我們反而最容易說出帶刺的話？',
+      '試著在開口前深呼吸一次，把「你為什麼」換成「我很想聽聽看」。'
+    ];
+    for (const cliche of bannedCliches) {
+      if (vsContent.includes(cliche)) {
+        errors.push(`[短影音腳本模板化違規] 08_短視頻腳本.txt 出現硬編碼固定套話：「${cliche}」，必須依當篇文章動態生成！`);
+      }
+    }
+  }
+
   // 6. Check short_video.mp4 vs voiceover_coach.mp3 duration sync
   const videoPath = path.join(dirPath, 'short_video.mp4');
   const voicePath = path.join(dirPath, 'voiceover_coach.mp3');
