@@ -148,3 +148,10 @@
    - 維護《心茶記》東方茶禪美學規範、主題隱喻提示詞庫、零文字水印鐵律。
    - 自動將生成圖片雙目錄同步備份至 `social_posts/YYYY-MM-DD_主題名/cover.jpg` 與 `social_assets/<slug>.jpg`。
    - 核心腳本：`node .agents/skills/zen-cover-designer/scripts/archive_cover.js <來源圖片路徑> <postSlug> <targetSocialDirName>`。
+
+---
+
+## 📚 六、 外部知識庫帳號備忘
+
+- **NotebookLM 專用 Google 帳號**：`shunyi.lee@gmail.com`（請勿使用 `lee.shunyi@gmail.com`）。
+- **選題補貨機制**：萃取之不重複選題統一寫入 `_drafts/coach_notes_queue.jsonl` 供每日排程 `scripts/generate_daily_post.js` 優先調用。

@@ -175,13 +175,30 @@ async function runDailyPipeline() {
       }
     }
 
+    let pendingNotes = 0;
+    try {
+      const qPath = path.join(ROOT_DIR, '_drafts', 'coach_notes_queue.jsonl');
+      if (fs.existsSync(qPath)) {
+        pendingNotes = fs.readFileSync(qPath, 'utf8')
+          .split('\n')
+          .filter(Boolean)
+          .filter(l => { try { const o = JSON.parse(l); return o && o.status === 'pending' && o.noteText; } catch { return false; } })
+          .length;
+      }
+    } catch (e) {}
+
+    const lowStockAlert = pendingNotes <= 5
+      ? `\n⚠️ *低水位提醒*：選題佇列僅剩 *${pendingNotes}* 篇，建議從 NotebookLM（shunyi.lee@gmail.com）補充下一批選題！`
+      : '';
+
     const caption = 
       `☕ *【心茶記 · 今日專欄已自主上線官網】*\n\n` +
       `📌 *今日主題*：${post.title}\n` +
       `🔗 *正式網址*：${post.permalink}\n` +
       `📊 *品質稽核*：P0 致命錯誤 0 個（兩岸繁簡校正通過）\n` +
       `🎬 *短影音*：${social && social.hasVideo ? '5 組動態分鏡已剪輯完成' : '已準備'}\n` +
-      `📁 *本地目錄*：\`${social ? social.dirName : '無'}\`\n\n` +
+      `📚 *選題庫存*：尚餘 ${pendingNotes} 篇待寫（NotebookLM / 靈感佇列）\n` +
+      `📁 *本地目錄*：\`${social ? social.dirName : '無'}\`${lowStockAlert}\n\n` +
       `_文章已通過品質檢驗並自主部署上線。若您閱讀後有任何微調指示，隨時在這裡告訴我即可！_`;
 
     if (social && social.coverPath) {
