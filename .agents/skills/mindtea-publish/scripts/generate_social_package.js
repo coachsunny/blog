@@ -102,6 +102,8 @@ function generateSocialPackage(postFilePath, customFolderName) {
 
   const permalink = `https://blog.portal-coachsunny.com/post/${postSlug}/`;
   const blogHome = `https://blog.portal-coachsunny.com/`;
+  const withUtm = (url, source, medium = 'social') =>
+    `${url}?utm_source=${source}&utm_medium=${medium}`;
 
   // Localized Traditional Chinese Body & Title (clean for syndication)
   const titleTc = s2tw(postTitle);
@@ -154,8 +156,8 @@ function generateSocialPackage(postFilePath, customFolderName) {
 
 ICF 國際教練聯盟認證專業教練（ACC）。專注於深層自我覺察、領導力溝通與內在思維模型轉化。深信「外在的對話困局，本質都是內在心智的投射」。
 
-☕ 完整收錄於個人專欄：[心茶記 Mind Tea Journal](${blogHome})  
-📖 閱讀本篇原文：[${titleTc}](${permalink})  
+☕ 完整收錄於個人專欄：[心茶記 Mind Tea Journal](${withUtm(blogHome, 'vocus', 'referral')})  
+📖 閱讀本篇原文：[${titleTc}](${withUtm(permalink, 'vocus', 'referral')})  
 📬 歡迎加入教練讀者交流（微信與 LINE 個人聯繫方式請見專欄首頁），開啟專屬於你的心智探索之旅。
 `;
   const fanggeziMd = `# ${titleTc}\n\n${bodyTc.trim()}${fanggeziFooter}`;
@@ -172,8 +174,8 @@ ICF 國際教練聯盟認證專業教練（ACC）。專注於深層自我覺察�
 
 ICF 国际教练联盟认证专业教练（ACC）。专注于深层自我觉察、领导力沟通与内在思维模型转化。深信“外在的对话困局，本质都是内在心智的投射”。
 
-☕ 完整深度长文收录于个人专栏：[心茶记 Mind Tea Journal](${blogHome})  
-📖 阅读本篇原文：[${titleSc}](${permalink})  
+☕ 完整深度长文收录于个人专栏：[心茶记 Mind Tea Journal](${withUtm(blogHome, 'zhihu', 'referral')})  
+📖 阅读本篇原文：[${titleSc}](${withUtm(permalink, 'zhihu', 'referral')})  
 📬 欢迎加入读者交流（个人联系微信见专栏首页），开启属于你的心智探索之旅。
 `;
   const zhihuMd = `# ${titleSc}\n\n${bodySc.trim()}${zhihuFooter}`;
@@ -246,68 +248,61 @@ ICF 国际教练联盟认证专业教练（ACC）。专注于深层自我觉察�
   const tagsSc = rawTags.map(t => tw2s(t));
   const tagsTc = rawTags.map(t => s2tw(t));
 
-  // 3. 01_Facebook.txt (Heartfelt story narrative, Traditional Chinese)
+  // 3. 01_Facebook.txt (Heartfelt story hook + curiosity gap, Traditional Chinese)
   const fbContent = `【心茶記 · 晨光微光】${titleTc}
 
 ${leadParagraphTc}
 
-${secondParagraphTc}
+☕ 很多時候，卡住我們的不是事情本身，而是沒被看見的底層慣性。
+我把這背後的「茶禪心智對比卡」、3 個教練覺察提問，以及今晚就能試的微步實驗，完整寫進了專欄裡：
 
-☕ 喝一杯溫暖的茶，給心靈留白五分鐘。
-「${endingQuoteTc}」
-
-深層反思與完整長文收錄於專欄：
-👉 點擊閱讀全文：${permalink}
+👉 點擊閱讀完整拆解：${withUtm(permalink, 'facebook', 'social')}
 
 #心茶記 #自我覺察 #ICF教練 #正念生活 #溝通心理學
 `;
   fs.writeFileSync(path.join(targetDir, '01_Facebook.txt'), fbContent, 'utf8');
 
-  // 4. 02_LinkedIn.txt (Leadership, psychological safety, Traditional Chinese)
+  // 4. 02_LinkedIn.txt (Leadership hook + curiosity gap, Traditional Chinese)
   const liContent = `【領導力與職場心智】${titleTc}
 
 在複雜多變的組織環境中，溝通的品質直接決定了團隊的心理安全感與執行力。
 
 ${leadParagraphTc}
 
-${secondParagraphTc}
+當我們想打破表層的立場僵局，真正關鍵的往往不是多學一套話術，而是看見當下那層「隱形框架」。
+完整的心智框架對比、主管實戰提問與團隊練習，收錄於專欄全文：
 
-當我們能夠超越表層的立場防禦，回到深層的覺察與傾聽時，對話才能真正轉化為彼此賦能的契機。
-「${endingQuoteTc}」
-
-🔗 閱讀專欄完整深度解析：${permalink}
+🔗 閱讀專欄完整深度解析：${withUtm(permalink, 'linkedin', 'social')}
 
 #領導力溝通 #心理安全感 #教練領導力 #自我覺察 #MindTeaJournal
 `;
   fs.writeFileSync(path.join(targetDir, '02_LinkedIn.txt'), liContent, 'utf8');
 
-  // 5. 03_Threads.txt (Punchy short quotes, wide spacing, Traditional Chinese)
+  // 5. 03_Threads.txt (Punchy short hook + curiosity gap, Traditional Chinese)
   const threadsContent = `「${titleTc.split(/[:：]/)[0]}」
 .
 ${leadParagraphTc.slice(0, 110)}...
 .
-有時候，慢下來不是耽擱，
-而是為了讓靈魂跟上說話的腳步。
+有時候，真正消耗你的不是工作量，
+而是沒被察覺的那個內在預設。
 .
-「${endingQuoteTc}」
+我把背後的心理機制拆解與 3 個自我提問整理好了，
+泡杯茶，花三分鐘讀完這篇👇
 .
-給自己留白三秒鐘，
-鬆開肩膀，好好聽，好好說。☕
-.
-📖 完整長文：${permalink}
+📖 完整長文：${withUtm(permalink, 'threads', 'social')}
 `;
   fs.writeFileSync(path.join(targetDir, '03_Threads.txt'), threadsContent, 'utf8');
 
-  // 6. 05_微信朋友圈與群.txt (Simplified Chinese, single best-in-class version)
+  // 6. 05_微信朋友圈與群.txt (Simplified Chinese, curiosity hook + coaching micro-question)
   const wechatContent = `【晨光微光 · 心茶记】
 
 ${leadParagraphSc}
 
-${secondParagraphSc ? secondParagraphSc + '\n\n' : ''}☕ 今日教练微思考：
+☕ 今日教练微思考：
 “${questionMatchSc}”
 
-${endingQuoteSc} 🌿
-📖 深度长文阅读：${permalink}
+完整的底层心理拆解、思维对比卡与 3 个日常微步实验，都放在全文里：
+📖 深度长文阅读：${withUtm(permalink, 'wechat', 'social')}
 `;
   fs.writeFileSync(path.join(targetDir, '05_微信朋友圈與群.txt'), wechatContent, 'utf8');
 

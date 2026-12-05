@@ -237,7 +237,7 @@ function lintDirectory(dirPath, repoRoot) {
           for (let url of urlMatches) {
             url = url.replace(/[.,;:]+$/, ''); // clean trailing punctuation
             if (url.startsWith('https://blog.portal-coachsunny.com')) {
-              if (url !== OFFICIAL_DOMAIN && !url.startsWith(OFFICIAL_POST_PREFIX) && !url.startsWith('https://blog.portal-coachsunny.com/assets/')) {
+              if (url !== OFFICIAL_DOMAIN && !url.startsWith(OFFICIAL_DOMAIN + '?') && !url.startsWith(OFFICIAL_POST_PREFIX) && !url.startsWith('https://blog.portal-coachsunny.com/assets/')) {
                 warnings.push(`[URL結構異常] ${f} 第 ${idx + 1} 行出現非標準 blog 網址: ${url}`);
               }
             } else if (url.startsWith('https://coachsunny.github.io')) {

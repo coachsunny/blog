@@ -121,12 +121,13 @@ layout: default
     </div>
 
     {% if page.lang != 'en' %}
-    <!-- AARRR 體驗激活入口：3 分鐘職場覺察微測驗 -->
-    <div style="margin: 2rem 0 0; padding: 1.15rem 1.5rem; border-radius: 12px; border: 1px solid rgba(107, 138, 114, 0.25); background: linear-gradient(135deg, rgba(107, 138, 114, 0.08), rgba(107, 138, 114, 0.02)); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.85rem;">
-      <div style="font-size: 0.96rem; color: var(--text, #2c3531); line-height: 1.5;">
-        🧭 <strong>想看清自己在高壓職場裡的慣性模式？</strong><span style="color: var(--text-muted, #5c6b63);">（3 分鐘互動微測驗）</span>
+    <!-- 第一順位主行動（Primary CTA）：3 分鐘職場覺察微測驗 -->
+    <div style="margin: 2.25rem 0 0; padding: 1.35rem 1.6rem; border-radius: 14px; border: 1.5px solid rgba(107, 138, 114, 0.45); background: linear-gradient(135deg, rgba(107, 138, 114, 0.12), rgba(107, 138, 114, 0.03)); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+      <div style="font-size: 0.98rem; color: var(--text, #2c3531); line-height: 1.6;">
+        🧭 <strong>讀完這篇，想看清自己在高壓下的真實慣性模式？</strong><br/>
+        <span style="font-size: 0.88rem; color: var(--text-muted, #5c6b63);">3 分鐘互動微測驗 · 立即獲得專屬教練覺察建議</span>
       </div>
-      <a href="{{ '/quiz/' | relative_url }}" data-ga-event="quiz_cta_click" data-ga-location="post_bottom" data-ga-label="{{ page.slug | default: page.title | escape }}" style="padding: 7px 16px; border-radius: 999px; background: var(--primary, #6b8a72); color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap;">
+      <a href="{{ '/quiz/' | relative_url }}" data-ga-event="quiz_cta_click" data-ga-location="post_bottom" data-ga-label="{{ page.slug | default: page.title | escape }}" style="padding: 9px 18px; border-radius: 999px; background: var(--primary, #6b8a72); color: #fff; text-decoration: none; font-size: 0.92rem; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 8px rgba(61, 90, 69, 0.18);">
         立即開始測驗 →
       </a>
     </div>
@@ -140,7 +141,7 @@ layout: default
     {% endif %}
     {% assign related_posts = "" | split: "" %}
     {% for cand in rel_pool %}
-      {% if cand.url != page.url and related_posts.size < 3 %}
+      {% if cand.url != page.url and related_posts.size < 2 %}
         {% assign has_match = false %}
         {% for t in cand.tags %}
           {% if page.tags contains t %}
@@ -161,9 +162,9 @@ layout: default
         {% endif %}
       {% endif %}
     {% endfor %}
-    {% if related_posts.size < 3 %}
+    {% if related_posts.size < 2 %}
       {% for cand in rel_pool %}
-        {% if cand.url != page.url and related_posts.size < 3 %}
+        {% if cand.url != page.url and related_posts.size < 2 %}
           {% unless related_posts contains cand %}
             {% assign related_posts = related_posts | push: cand %}
           {% endunless %}
@@ -171,7 +172,7 @@ layout: default
       {% endfor %}
     {% endif %}
     {% if related_posts.size > 0 %}
-    <div class="related-reading-card" style="margin: 2.5rem 0; padding: 1.5rem 1.75rem; border-radius: 14px; border: 1px solid rgba(107, 138, 114, 0.25); background: rgba(107, 138, 114, 0.05);">
+    <div class="related-reading-card" style="margin: 1.5rem 0 2rem; padding: 1.15rem 1.4rem; border-radius: 12px; border: 1px solid rgba(107, 138, 114, 0.18); background: transparent;">
       <div style="font-weight: 600; font-size: 1.05rem; color: var(--primary-dark, #3d5a45); margin-bottom: 0.9rem;">
         {% if page.lang == 'en' %}🍵 Further Reading · Deepen Your Reflection{% else %}🍵 延伸閱讀 · 與這杯茶相伴的深度覺察{% endif %}
       </div>
