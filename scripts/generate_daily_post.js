@@ -50,14 +50,20 @@ function getRecentPostsSummary(days = 30) {
 function getRecentCoachFeedback(limit = 8) {
   const logPath = path.join(ROOT_DIR, '_drafts', 'coach_feedback.jsonl');
   if (!fs.existsSync(logPath)) return [];
+  const noisePattern = /^(謝謝|收到|好|OK)|沒收到通知|沒有回應|日期是|解決了嗎|已發佈|資料夾也是|KPI\?|執行嗎|流程步驟/;
   const lines = fs.readFileSync(logPath, 'utf8').trim().split('\n').filter(Boolean);
-  return lines.slice(-limit).map(l => {
+  const seen = new Set();
+  const valid = [];
+  for (const l of lines) {
     try {
-      return JSON.parse(l).coachText;
-    } catch {
-      return null;
-    }
-  }).filter(Boolean);
+      const obj = JSON.parse(l);
+      const text = (obj && obj.coachText || '').trim();
+      if (!text || text.length < 12 || noisePattern.test(text) || seen.has(text)) continue;
+      seen.add(text);
+      valid.push(text);
+    } catch {}
+  }
+  return valid.slice(-limit);
 }
 
 const OPENING_MODELS = [
