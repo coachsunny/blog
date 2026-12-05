@@ -31,7 +31,10 @@ description: 心茶記（心茶记 Mind Tea Journal）是由 ICF 國際教練聯
           <path d="m12 5 7 7-7 7"/>
         </svg>
       </a>
-      <a href="{{ '/about/' | relative_url }}" class="btn btn-outline">
+      <a href="{{ '/quiz/' | relative_url }}" class="btn btn-outline" data-ga-event="quiz_cta_click" data-ga-location="home_hero">
+        🧭 3 分钟职场觉察微测验
+      </a>
+      <a href="{{ '/about/' | relative_url }}" class="btn btn-outline" data-ga-event="about_cta_click" data-ga-location="home_hero">
         关于 Sunny 教练
       </a>
     </div>
@@ -45,6 +48,21 @@ description: 心茶記（心茶记 Mind Tea Journal）是由 ICF 國際教練聯
       <p class="section-eyebrow">Latest Posts</p>
       <h2 class="section-title">最新文章</h2>
       <div class="section-divider"></div>
+    </div>
+
+    <!-- 首页焦点导流：微测验与专题导读 -->
+    <div class="scroll-fade" style="margin-bottom: 2rem; padding: 1.15rem 1.4rem; border-radius: 14px; border: 1px solid rgba(107, 138, 114, 0.25); background: linear-gradient(135deg, rgba(107, 138, 114, 0.08), rgba(107, 138, 114, 0.02)); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+      <div style="font-size: 0.96rem; color: var(--text, #2c3531); line-height: 1.6;">
+        🧭 <strong>不知道从哪一篇开始？</strong><span style="color: var(--text-muted, #5c6b63);">先花 3 分钟测出你的高压情绪惯性，或浏览精选专题导读。</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+        <a href="{{ '/quiz/' | relative_url }}" data-ga-event="quiz_cta_click" data-ga-location="home_featured_banner" style="padding: 7px 15px; border-radius: 999px; background: var(--primary, #6b8a72); color: #fff; text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap;">
+          立即做微测验 →
+        </a>
+        <a href="{{ '/guide/' | relative_url }}" data-ga-event="guide_cta_click" data-ga-location="home_featured_banner" style="padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(107, 138, 114, 0.4); color: var(--primary-dark, #3d5a45); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap;">
+          专题导读
+        </a>
+      </div>
     </div>
 
     <div class="post-list">

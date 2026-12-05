@@ -126,7 +126,7 @@ layout: default
       <div style="font-size: 0.96rem; color: var(--text, #2c3531); line-height: 1.5;">
         🧭 <strong>想看清自己在高壓職場裡的慣性模式？</strong><span style="color: var(--text-muted, #5c6b63);">（3 分鐘互動微測驗）</span>
       </div>
-      <a href="{{ '/quiz/' | relative_url }}" style="padding: 7px 16px; border-radius: 999px; background: var(--primary, #6b8a72); color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap;">
+      <a href="{{ '/quiz/' | relative_url }}" data-ga-event="quiz_cta_click" data-ga-location="post_bottom" data-ga-label="{{ page.slug | default: page.title | escape }}" style="padding: 7px 16px; border-radius: 999px; background: var(--primary, #6b8a72); color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap;">
         立即開始測驗 →
       </a>
     </div>
@@ -178,7 +178,7 @@ layout: default
       <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem;">
         {% for rp in related_posts %}
         <li style="line-height: 1.5;">
-          <a href="{{ rp.url | relative_url }}" style="color: var(--text, #2c3531); text-decoration: none; font-weight: 500; border-bottom: 1px dashed rgba(107, 138, 114, 0.4); padding-bottom: 2px;">
+          <a href="{{ rp.url | relative_url }}" data-ga-event="related_post_click" data-ga-location="post_related" data-ga-label="{{ rp.url | escape }}" style="color: var(--text, #2c3531); text-decoration: none; font-weight: 500; border-bottom: 1px dashed rgba(107, 138, 114, 0.4); padding-bottom: 2px;">
             → {{ rp.title }}
           </a>
         </li>
@@ -269,7 +269,7 @@ layout: default
       {% endfor %}
 
       {% if prev_p %}
-      <a href="{{ prev_p.url | relative_url }}" class="post-nav-card prev">
+      <a href="{{ prev_p.url | relative_url }}" class="post-nav-card prev" data-ga-event="post_nav_click" data-ga-location="post_nav_prev" data-ga-label="{{ prev_p.url | escape }}">
         <div class="post-nav-label">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m15 18-6-6 6-6"/>
@@ -283,7 +283,7 @@ layout: default
       {% endif %}
 
       {% if next_p %}
-      <a href="{{ next_p.url | relative_url }}" class="post-nav-card next">
+      <a href="{{ next_p.url | relative_url }}" class="post-nav-card next" data-ga-event="post_nav_click" data-ga-location="post_nav_next" data-ga-label="{{ next_p.url | escape }}">
         <div class="post-nav-label">
           {% if page.lang == 'en' %}Next{% else %}下一篇{% endif %}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

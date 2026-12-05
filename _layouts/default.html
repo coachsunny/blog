@@ -436,5 +436,24 @@
       </p>
     </div>
   </div>
+
+  <!-- GA4 站内关键互动追踪（基于 data-ga-event 委托监听） -->
+  <script>
+    document.addEventListener('click', function (e) {
+      if (typeof gtag !== 'function') return;
+      var el = e.target.closest('[data-ga-event]');
+      if (el) {
+        var params = {};
+        if (el.dataset.gaLocation) params.location = el.dataset.gaLocation;
+        if (el.dataset.gaLabel) params.label = el.dataset.gaLabel;
+        gtag('event', el.dataset.gaEvent, params);
+        return;
+      }
+      var mail = e.target.closest('a[href^="mailto:"]');
+      if (mail) {
+        gtag('event', 'contact_email_click', { location: window.location.pathname });
+      }
+    });
+  </script>
 </body>
 </html>
