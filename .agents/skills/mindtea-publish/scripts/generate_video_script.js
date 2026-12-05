@@ -134,20 +134,112 @@ Scene 4 (22-30s): Clean, minimalist Zen aesthetic background, warm oak wood grai
 Constraint: ABSOLUTELY NO TEXT, NO LETTERS, NO WORDS, NO NUMBERS, NO WATERMARKS.
 `;
   } else {
-    // Dynamic generation based on detected archetype
-    const shortTitle = titleTc.split(/[:：]/)[0].trim();
-    const coreHook = `為什麼在最在乎的人面前，我們反而最容易說出帶刺的話？`;
-    const coreInsight = leadP.slice(0, 42).replace(/[\r\n]+/g, ' ') || '溝通的暗礁，往往不是立場對立，而是我們把自己的尺，硬套在對方的生命裡。';
-    const coreShift = '試著在開口前深呼吸一次，把「你為什麼」換成「我很想聽聽看」。';
-    const coreOutro = `開口有光，落座有溫。搜尋「心茶記 教練」，找回相遇的初心。`;
+    // Dynamic article-specific generation based on title, content, and detected archetype
+    const cleanMd = (str) => (str || '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/[*_`>#]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const splitSentences = (str) => {
+      const cleaned = cleanMd(str);
+      if (!cleaned) return [];
+      const parts = cleaned.match(/[^。！？]+[。！？]?/g) || [];
+      return parts.map(s => s.trim()).filter(s => s.length >= 6);
+    };
+
+    const pickComplete = (str, maxLen = 50) => {
+      const sents = splitSentences(str);
+      if (sents.length === 0) return '';
+      let out = sents[0];
+      for (let i = 1; i < sents.length; i++) {
+        if (out.length + sents[i].length <= maxLen) {
+          out += sents[i];
+        } else {
+          break;
+        }
+      }
+      if (out.length > maxLen + 15) {
+        const commaParts = out.split(/[，、；]/);
+        let trimmed = commaParts[0];
+        for (let i = 1; i < commaParts.length; i++) {
+          if (trimmed.length + commaParts[i].length + 1 <= maxLen + 5) {
+            trimmed += '，' + commaParts[i];
+          } else {
+            break;
+          }
+        }
+        out = trimmed.replace(/[，、；]$/, '') + '。';
+      }
+      return out;
+    };
+
+    const titleParts = titleTc.split(/[:：]/).map(s => s.trim()).filter(Boolean);
+    const shortTitle = titleParts[0] || titleTc;
+    const subTitle = titleParts[1] || '';
+
+    // 1. Dynamic Hook (specific to this article + archetype)
+    let coreHook = '';
+    if (shortTitle.includes('？') || shortTitle.includes('?')) {
+      if (shortTitle.length < 14 && subTitle) {
+        coreHook = `${shortTitle}${subTitle.replace(/[。！]$/, '')}，其實藏著大腦的隱形陷阱。`;
+      } else {
+        coreHook = shortTitle;
+      }
+    } else {
+      const hookByStyle = {
+        STYLE_1: `你聽過這句話嗎？${shortTitle}。`,
+        STYLE_2: `此刻感覺一下你的身體：${shortTitle}。`,
+        STYLE_3: `多數人都誤會了——${shortTitle}。`,
+        STYLE_4: `職場裏最消耗人的瞬間：${shortTitle}。`,
+        STYLE_5: `先停下來喝口茶：${shortTitle}。`
+      };
+      coreHook = hookByStyle[archetype.id] || `${shortTitle}，你是否也曾有過這樣的時刻？`;
+    }
+
+    // 2. Dynamic Core Insight (complete sentence from mechanism section or lead)
+    const mechMatch = bodyTc.match(/###\s*一、[^\r\n]+\r?\n+([\s\S]*?)(?=\r?\n###|\r?\n>|\r?\n---|$)/);
+    const mechText = mechMatch ? mechMatch[1] : (secondP || leadP);
+    const coreInsight = pickComplete(mechText, 50)
+      || pickComplete(leadP, 50)
+      || '很多時候，卡住我們的不是問題本身，而是還沒被看見的內在慣性。';
+
+    // 3. Dynamic Micro-Shift (pull article's first coaching question or micro-step)
+    const qMatch = bodyTc.match(/>\s*1\.\s*\*{0,2}([^*\r\n]+)\*{0,2}/);
+    const stepMatch = bodyTc.match(/1\.\s*\*\*([^*]+)\*\*/);
+    let coreShift = '';
+    if (qMatch && qMatch[1]) {
+      const qClean = cleanMd(qMatch[1]).replace(/^[「“"]|[」”"]$/g, '');
+      coreShift = `今天試著問自己一句：${qClean}`;
+    } else if (stepMatch && stepMatch[1]) {
+      coreShift = `今天從一個微步開始：${cleanMd(stepMatch[1])}`;
+    } else {
+      coreShift = `試著給自己三秒鐘留白，聽見內在真正想保護的需要。`;
+    }
+
+    // 4. Dynamic Outro (pull article's ending gold quote + archetype CTA)
+    const goldMatch = bodyTc.match(/>\s*☕\s*\*{0,2}心茶金句[：:]\*{0,2}\s*\r?\n>\s*([^\r\n]+)/);
+    let goldLine = goldMatch ? pickComplete(goldMatch[1], 34) : '';
+    const outroByStyle = {
+      STYLE_1: '願你在下一次對話裡，被聽見也聽見自己。',
+      STYLE_2: '把呼吸還給身體，把溫柔留給自己。',
+      STYLE_3: '看清背後的框架，事實就會開始鬆動。',
+      STYLE_4: '少一分無謂內耗，多一分清醒選擇。',
+      STYLE_5: '茶涼之前，給自己的心留一席安靜。'
+    };
+    const closingWisdom = goldLine || outroByStyle[archetype.id];
+    const coreOutro = `${closingWisdom}搜尋「心茶記 教練」，閱讀完整解析。`;
 
     const fullVoiceover = `${coreHook}${coreInsight}${coreShift}${coreOutro}`;
+    const cardInsight = subTitle ? subTitle.slice(0, 22) : shortTitle.slice(0, 18);
+    const cardShift = cleanMd((stepMatch && stepMatch[1]) || '給自己三秒留白，看見真實需要').slice(0, 20);
+    const cardOutro = closingWisdom.replace(/[。！？]$/, '').slice(0, 20);
 
     scriptContent = `【心茶記 · 30秒短影音分鏡腳本】
 篇名：${titleTc}
 主題：${shortTitle}
 短影音風格：${archetype.name}（${archetype.desc}）
-規格時長：9:16 直式高清（1080x1920）｜ 嚴格 30 秒 ｜ 旁白總字數：約 100 字（語速約 3.3 字/秒）
+規格時長：9:16 直式高清（1080x1920）｜ 嚴格 30 秒 ｜ 旁白總字數：約 ${fullVoiceover.length} 字（語速約 3.3 字/秒）
 配樂與音效：${archetype.bgm}
 
 ============================================================
@@ -163,23 +255,21 @@ Constraint: ABSOLUTELY NO TEXT, NO LETTERS, NO WORDS, NO NUMBERS, NO WATERMARKS.
 ▶ 00:04 - 00:13（9秒）【核心洞察 Insight：機制拆解】
 畫面：[慢推鏡頭] 手持茶壺緩緩注入沸水，茶葉在透明蓋碗中輕柔翻滾、舒展開來。
 字卡（重點提煉）：
-理解不是說服，
-而是照見彼此的真實。
+${cardInsight}
 旁白：${coreInsight}
 音效：清澈水流注入聲，空靈古琴單音隨之響起。
 
 ▶ 00:13 - 00:22（9秒）【微步轉向 Shift：微步實驗】
 畫面：[中景景深] 溫暖原木茶几上一本翻開的筆記本與鋼筆，茶香氤氳，節奏舒緩沉降。
 字卡（微行動指引）：
-開口前留白三秒，
-好奇看見真實的他。
+${cardShift}
 旁白：${coreShift}
 音效：溫暖弦樂漸入，撫平焦慮。
 
 ▶ 00:22 - 00:30（8秒）【溫潤收官 Outro：哲思昇華】
 畫面：[定格漸隱] 茶氣散開，浮現《心茶記》極簡印章風格 LOGO 與專欄指引。
 字卡（收尾金句）：
-開口有光，落座有溫。
+${cardOutro}
 —— 搜尋「心茶記 教練」
 旁白：${coreOutro}
 音效：音樂自然淡出，留白收尾。
