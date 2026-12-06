@@ -40,14 +40,7 @@ function getRecentPostsSummary(days = 30) {
     const content = fs.readFileSync(path.join(postsDir, file), 'utf8');
     const titleMatch = content.match(/title:\s*["']?([^"'\r\n]+)["']?/);
     const slug = file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
-    if (!dryRun) {
-    try {
-      const { count } = buildKnowledgeBase();
-      console.log(`📚 知識庫索引已自動同步更新（共 ${count} 篇）`);
-    } catch (e) {}
-  }
-
-  return {
+    return {
       file,
       title: titleMatch ? titleMatch[1] : file,
       permalink: `/post/${slug}/`
@@ -149,13 +142,6 @@ function parseStructuredSections(raw) {
   const cover_prompt = extract('COVER_PROMPT');
   const body_zh = extract('BODY');
   if (!slug || !title_zh || !body_zh) return null;
-  if (!dryRun) {
-    try {
-      const { count } = buildKnowledgeBase();
-      console.log(`📚 知識庫索引已自動同步更新（共 ${count} 篇）`);
-    } catch (e) {}
-  }
-
   return { slug, title_zh, description_zh, categories_zh, tags_zh, cover_prompt, body_zh };
 }
 
@@ -171,13 +157,6 @@ function parseEnglishSections(raw) {
   const tags_en = extract('TAGS').split(/[,，]/).map(s => s.trim()).filter(Boolean);
   const body_en = extract('BODY');
   if (!title_en || !body_en) return null;
-  if (!dryRun) {
-    try {
-      const { count } = buildKnowledgeBase();
-      console.log(`📚 知識庫索引已自動同步更新（共 ${count} 篇）`);
-    } catch (e) {}
-  }
-
   return { title_en, categories_en, tags_en, body_en };
 }
 
@@ -502,14 +481,7 @@ lang: en
     fs.writeFileSync(path.join(dryDir, `${dateStr}-${slug}.md`), zhFrontmatter + zhArticle.body_zh.trim() + '\n', 'utf8');
     fs.writeFileSync(path.join(dryDir, `${dateStr}-${slug}-en.md`), enFrontmatter + enArticle.body_en.trim() + '\n', 'utf8');
     console.log(`✅ [Dry-Run] 五步深度雙語文章已成功產製於 ${dryDir}（中文 ${zhArticle.body_zh.length} 字）`);
-    if (!dryRun) {
-    try {
-      const { count } = buildKnowledgeBase();
-      console.log(`📚 知識庫索引已自動同步更新（共 ${count} 篇）`);
-    } catch (e) {}
-  }
-
-  return { slug, title: zhArticle.title_zh, length: zhArticle.body_zh.length, dryRun: true };
+    return { slug, title: zhArticle.title_zh, length: zhArticle.body_zh.length, dryRun: true };
   }
 
   const zhPath = path.join(ROOT_DIR, '_posts', `${dateStr}-${slug}.md`);
