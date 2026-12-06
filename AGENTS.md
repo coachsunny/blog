@@ -155,3 +155,12 @@
 
 - **NotebookLM 專用 Google 帳號**：`shunyi.lee@gmail.com`（請勿使用 `lee.shunyi@gmail.com`）。
 - **選題補貨機制**：萃取之不重複選題統一寫入 `_drafts/coach_notes_queue.jsonl` 供每日排程 `scripts/generate_daily_post.js` 優先調用。
+
+---
+
+## 🧠 七、 自主學習與防回歸鐵律（免提醒自動執行）
+
+每當發生「程式錯誤、排程異常、品質退回或教練糾正」時，AI 助理在回報完成前**必須主動完成以下三步**，絕不等待教練提醒：
+1. **分層寫入學習庫**：寫作／語氣／受眾經驗寫入 `_drafts/coach_feedback.jsonl`；工程／維運失誤寫入 `_drafts/engineering_learnings.jsonl`。
+2. **補上自動化防呆**：在 `scripts/test_regressions.js` 或 `lint_social_posts.js` 新增對應斷言，並實跑確認全數通過。
+3. **跨對話持久化**：若涉及工作流程規則變更，同步更新 `AGENTS.md`。
