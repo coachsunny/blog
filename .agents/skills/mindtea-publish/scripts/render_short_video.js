@@ -167,8 +167,12 @@ function wrapCjkText(text, maxChars = 15) {
 /**
  * Generate .ass subtitle file (dynamically from VTT if available)
  */
-function createAssSubtitles(assPath, vttPath) {
+function createAssSubtitles(assPath, vttPath, isXhs = false) {
   let dialogueEvents = '';
+  const convertText = isXhs ? tw2s : s2tw;
+  const watermarkText = isXhs
+    ? '🍵 心茶记 · 晨光微光 ｜ 30秒心智沉淀'
+    : '🍵 心茶記 · 晨光微光 ｜ 30秒心智沈澱';
 
   if (vttPath && fs.existsSync(vttPath)) {
     const vttContent = fs.readFileSync(vttPath, 'utf8');
@@ -181,12 +185,12 @@ function createAssSubtitles(assPath, vttPath) {
       const [start, end] = timeLine.split('-->').map(s => s.trim());
       const rawText = lines.slice(lines.indexOf(timeLine) + 1).join(' ').trim();
       if (!rawText) continue;
-      const text = s2tw(wrapCjkText(rawText, 16));
+      const text = convertText(wrapCjkText(rawText, 16));
       dialogueEvents += `Dialogue: 0,${vttTimeToAss(start)},${vttTimeToAss(end)},Default,,0,0,0,,${text}\n`;
     }
 
     // Always include top branding watermark
-    dialogueEvents = `Dialogue: 0,0:00:00.00,0:05:00.00,Watermark,,0,0,0,,🍵 心茶記 · 晨光微光 ｜ 30秒心智沈澱\n` + dialogueEvents;
+    dialogueEvents = `Dialogue: 0,0:00:00.00,0:05:00.00,Watermark,,0,0,0,,${watermarkText}\n` + dialogueEvents;
   }
 
   if (!dialogueEvents) {
@@ -227,14 +231,15 @@ ${dialogueEvents}`;
 /**
  * Render complete 9:16 vertical short video (Immersive Full-Screen Presentation)
  */
-function renderShortVideo(targetFolder) {
+function renderShortVideo(targetFolder, options = {}) {
   const ffmpeg = findFFmpeg();
   const folder = path.resolve(targetFolder);
+  const isXhs = Boolean(options.xhs);
 
   const coverPath = path.join(folder, 'cover.jpg').replace(/\\/g, '/');
-  let voicePath = path.join(folder, 'voiceover_coach.mp3').replace(/\\/g, '/');
-  const assPath = path.join(folder, 'subtitles.ass').replace(/\\/g, '/');
-  const outVideo = path.join(folder, 'short_video.mp4').replace(/\\/g, '/');
+  let voicePath = path.join(folder, isXhs ? 'voiceover_xhs_sc.mp3' : 'voiceover_coach.mp3').replace(/\\/g, '/');
+  const assPath = path.join(folder, isXhs ? 'subtitles_xhs_sc.ass' : 'subtitles.ass').replace(/\\/g, '/');
+  const outVideo = path.join(folder, isXhs ? 'short_video_xhs_sc.mp4' : 'short_video.mp4').replace(/\\/g, '/');
   const scriptPath = path.join(folder, '08_短視頻腳本.txt');
 
   if (!fs.existsSync(coverPath)) {
@@ -263,6 +268,13 @@ function renderShortVideo(targetFolder) {
           }
         }
       }
+      if (isXhs) {
+        text = tw2s(text)
+          .replace(/[，,。]?\s*搜[寻尋][「“"]?心茶[记記]\s*教[练練][」”"]?[，,。]?[^。！？]*[。！？]?/g, '')
+          .trim();
+        if (!text.endsWith('。')) text += '。';
+        text += '这里是心茶记，在评论区留下你的感受，我们一起慢慢看见。';
+      }
       synthesizeVoice(text, voicePath);
     }
   }
@@ -272,7 +284,7 @@ function renderShortVideo(targetFolder) {
   // 2. Generate subtitles if not exists
   if (!fs.existsSync(assPath)) {
     console.log('📝 正在生成動態字幕與排版...');
-    createAssSubtitles(assPath, vttPath);
+    createAssSubtitles(assPath, vttPath, isXhs);
   }
 
   // 3. Render video (Full-Screen 9:16 Vertical Immersive Visuals with Bottom Captions)
@@ -388,9 +400,11 @@ function renderShortVideo(targetFolder) {
 
 if (require.main === module) {
   const args = process.argv.slice(2);
-  const target = args[0] || 'd:/blog/social_posts/2026-10-24_溝通因子整合篇';
+  const isXhs = args.includes('--xhs');
+  const positional = args.filter(a => !a.startsWith('--'));
+  const target = positional[0] || 'd:/blog/social_posts/2026-10-24_溝通因子整合篇';
   try {
-    renderShortVideo(target);
+    renderShortVideo(target, { xhs: isXhs });
   } catch (err) {
     console.error('❌ 渲染失敗:', err.message);
     process.exit(1);
