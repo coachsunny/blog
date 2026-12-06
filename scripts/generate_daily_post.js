@@ -67,6 +67,25 @@ function getRecentCoachFeedback(limit = 8) {
   return valid.slice(-limit);
 }
 
+function recordLearning(lessonText, category = 'auto_reflexion') {
+  try {
+    const clean = (lessonText || '').trim();
+    if (!clean || clean.length < 12) return;
+    const logPath = path.join(ROOT_DIR, '_drafts', 'coach_feedback.jsonl');
+    const dir = path.dirname(logPath);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const existing = fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : '';
+    if (existing.includes(clean)) return;
+    const entry = JSON.stringify({
+      timestamp: new Date().toISOString(),
+      category,
+      coachText: clean
+    });
+    fs.appendFileSync(logPath, (existing && !existing.endsWith('\n') ? '\n' : '') + entry + '\n', 'utf8');
+    console.log(`🧠 [自主學習沉澱] 已記錄新教訓至 coach_feedback.jsonl`);
+  } catch {}
+}
+
 const OPENING_MODELS = [
   '模型 1：現場微對話 / 留白切入（以真實教練與來訪者的微對話開場，嚴禁使用「客户端」，請稱呼「来访者」或「伙伴」）',
   '模型 2：畫面定格 / 感官白描切入（聚焦光影、氣味、身體微動作與場景細節）',
@@ -426,6 +445,9 @@ async function generateDailyPost(options = {}) {
       const judge = await evaluateDraftWithJudge(candidate, kbRelated);
       if (judge && !judge.passed && attempt < 3) {
         console.warn(`⚖️ [LLM-as-a-Judge 品質退回] 評分 (去說教:${judge.non_preaching} / 新穎:${judge.novelty} / 深度:${judge.depth}) -> ${judge.critique}`);
+        if (judge.critique && judge.critique !== 'PASS') {
+          recordLearning(`【裁判退回教訓】${judge.critique}`, 'judge_reflexion');
+        }
         retryHint = `獨立品質裁判建議重寫：${judge.critique}`;
         continue;
       }
@@ -552,4 +574,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { generateDailyPost, validateChineseArticle, getRecentCoachFeedback };
+module.exports = { generateDailyPost, validateChineseArticle, getRecentCoachFeedback, recordLearning };

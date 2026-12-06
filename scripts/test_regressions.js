@@ -98,7 +98,18 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/5`);
+  // Test 6: Generator module integrity (no stray dryRun scope leaks + recordLearning exported)
+  {
+    const genPostSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'generate_daily_post.js'), 'utf8');
+    const dryRunMatches = genPostSrc.match(/if\s*\(\s*!dryRun\s*\)/g) || [];
+    assert.strictEqual(dryRunMatches.length, 1, `if (!dryRun) 應只出現 1 次，實際出現 ${dryRunMatches.length} 次`);
+    const { recordLearning } = require('./generate_daily_post');
+    assert.strictEqual(typeof recordLearning, 'function', 'recordLearning 應正常匯出');
+    console.log('✅ [PASS 6/6] 產文腳本作用域與自主學習寫入函數完整');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/6`);
 }
 
 run();
