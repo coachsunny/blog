@@ -1,0 +1,104 @@
+/**
+ * 心茶記 · 黃金回歸測試集 (Golden Regression Test Suite)
+ * 將所有曾踩過的歷史地雷轉化為自動化斷言，確保任何程式或規則修改後「永不退化」。
+ * 執行：node scripts/test_regressions.js
+ */
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+
+function run() {
+  let passed = 0;
+
+  // Test 1: Local Knowledge Base indexing & semantic retrieval
+  {
+    const { buildKnowledgeBase, queryKnowledgeBase } = require('./build_knowledge_base');
+    const { count } = buildKnowledgeBase();
+    assert(count >= 70, `KB 應收錄 >= 70 篇文章，實際為 ${count}`);
+    const hits = queryKnowledgeBase('語言背後的框架 溝通 失敗者', 5);
+    assert(hits.length > 0, 'KB 檢索應回傳相關文章');
+    assert(
+      hits.some(h => h.slug.includes('hearing-the-frame') || h.title.includes('框架')),
+      'KB 檢索應能命中「語言的魔力／框架」相關前文'
+    );
+    console.log(`✅ [PASS 1/5] 本地知識庫索引 (${count} 篇) 與相關檢索正常`);
+    passed++;
+  }
+
+  // Test 2: Dynamic short-video script (zero hardcoded clichés, distinct per post)
+  {
+    const { createVideoScriptContent } = require('../.agents/skills/mindtea-publish/scripts/generate_video_script');
+    const s1 = createVideoScriptContent(
+      '「不是都講過了嗎？」：看懂溝通中的刪除與扭曲',
+      '我們太容易相信自己說出的話等於心裏的意思。\n\n### 一、為何會誤解\n\n每個人大腦地圖不同，說出口前已經刪除細節。\n\n> 1. **「哪個詞你預設對方一定懂？」**\n\n> ☕ **心茶金句：**\n> **把模糊的詞拆開，共識才有地方落腳。**',
+      'post-a'
+    );
+    const s2 = createVideoScriptContent(
+      '身體比嘴巴更早說實話：讀懂緊繃的肩頸',
+      '夜裏十一點，廚房的燈還亮著。\n\n### 一、理智守門人\n\n情緒如果長期不被表達，就會寄存於肩頸與呼吸之間。\n\n> 1. **「此刻身體哪裡最有感覺？」**\n\n> ☕ **心茶金句：**\n> **真正的照顧，是從願意聽見身體開始。**',
+      'post-b'
+    );
+    assert(!s1.includes('為什麼在最在乎的人面前，我們反而最容易說出帶刺的話？'), '不可出現寫死 Hook');
+    assert(!s1.includes('試著在開口前深呼吸一次，把「你為什麼」換成「我很想聽聽看」。'), '不可出現寫死 Shift');
+    assert.notStrictEqual(s1, s2, '不同文章必須產出不同短影音腳本');
+    assert(s1.includes('搜尋「心茶記 教練」') && s2.includes('搜尋「心茶記 教練」'), '必須包含品牌搜尋引導');
+    console.log('✅ [PASS 2/5] 短影音腳本動態生成正常（零寫死套話）');
+    passed++;
+  }
+
+  // Test 3: Feedback learning loop filters operational noise
+  {
+    const { getRecentCoachFeedback } = require('./generate_daily_post');
+    const feedback = getRecentCoachFeedback(10);
+    assert(feedback.length > 0, '學習庫應包含有效蒸餾經驗');
+    for (const item of feedback) {
+      assert(!/沒收到通知|沒有回應|解決了嗎|日期是/.test(item), `學習庫不應殘留維運雜訊: ${item}`);
+    }
+    console.log(`✅ [PASS 3/5] 自主學習庫雜訊過濾正常（有效學習 ${feedback.length} 條）`);
+    passed++;
+  }
+
+  // Test 4: Social package UTM + same-date folder collision guard
+  {
+    const genSrc = fs.readFileSync(
+      path.join(ROOT_DIR, '.agents/skills/mindtea-publish/scripts/generate_social_package.js'),
+      'utf8'
+    );
+    assert(genSrc.includes("withUtm(permalink, 'facebook'"), 'generate_social_package 應包含 Facebook UTM');
+    assert(genSrc.includes("withUtm(permalink, 'wechat'"), 'generate_social_package 應包含 WeChat UTM');
+    assert(genSrc.includes('existingFolders.find'), 'generate_social_package 應包含同日撞名防覆蓋比對');
+    console.log('✅ [PASS 4/5] 社群 UTM 與同日資料夾防覆蓋保護正常');
+    passed++;
+  }
+
+  // Test 5: NotebookLM queue integrity + latest social package linter
+  {
+    const qPath = path.join(ROOT_DIR, '_drafts', 'coach_notes_queue.jsonl');
+    if (fs.existsSync(qPath)) {
+      const items = fs.readFileSync(qPath, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+      assert(items.length > 0, '選題佇列不可為空');
+      assert(items.every(i => i.id && i.status && i.noteText), '佇列每筆須具備 id/status/noteText');
+    }
+    const socialDir = path.join(ROOT_DIR, 'social_posts');
+    const latestFolder = fs.readdirSync(socialDir)
+      .filter(f => fs.statSync(path.join(socialDir, f)).isDirectory())
+      .sort()
+      .reverse()[0];
+    if (latestFolder) {
+      execSync(`node .agents/skills/cross-strait-localization/scripts/lint_social_posts.js "${latestFolder}"`, {
+        cwd: ROOT_DIR,
+        stdio: 'pipe'
+      });
+    }
+    console.log(`✅ [PASS 5/5] 選題佇列結構與最新社群包 (${latestFolder}) Linter 全部通過`);
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/5`);
+}
+
+run();

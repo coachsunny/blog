@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { loadEnv, callLLM } = require('./telegram_bot');
+const { buildKnowledgeBase, queryKnowledgeBase } = require('./build_knowledge_base');
 
 loadEnv();
 
@@ -39,7 +40,14 @@ function getRecentPostsSummary(days = 30) {
     const content = fs.readFileSync(path.join(postsDir, file), 'utf8');
     const titleMatch = content.match(/title:\s*["']?([^"'\r\n]+)["']?/);
     const slug = file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
-    return {
+    if (!dryRun) {
+    try {
+      const { count } = buildKnowledgeBase();
+      console.log(`📚 知識庫索引已自動同步更新（共 ${count} 篇）`);
+    } catch (e) {}
+  }
+
+  return {
       file,
       title: titleMatch ? titleMatch[1] : file,
       permalink: `/post/${slug}/`
@@ -141,6 +149,13 @@ function parseStructuredSections(raw) {
   const cover_prompt = extract('COVER_PROMPT');
   const body_zh = extract('BODY');
   if (!slug || !title_zh || !body_zh) return null;
+  if (!dryRun) {
+    try {
+      const { count } = buildKnowledgeBase();
+      console.log(`📚 知識庫索引已自動同步更新（共 ${count} 篇）`);
+    } catch (e) {}
+  }
+
   return { slug, title_zh, description_zh, categories_zh, tags_zh, cover_prompt, body_zh };
 }
 
@@ -156,10 +171,50 @@ function parseEnglishSections(raw) {
   const tags_en = extract('TAGS').split(/[,，]/).map(s => s.trim()).filter(Boolean);
   const body_en = extract('BODY');
   if (!title_en || !body_en) return null;
+  if (!dryRun) {
+    try {
+      const { count } = buildKnowledgeBase();
+      console.log(`📚 知識庫索引已自動同步更新（共 ${count} 篇）`);
+    } catch (e) {}
+  }
+
   return { title_en, categories_en, tags_en, body_en };
 }
 
-async function generateChineseDraft({ recentPosts, recentFeedback, openingModel, isFamilyScenario, forcedSlug, forcedTopic, retryHint }) {
+async function evaluateDraftWithJudge(candidate, kbRelated = []) {
+  try {
+    const relatedList = kbRelated.map(r => `- ${r.title}（金句：${r.goldQuote || '無'}）`).join('\n');
+    const judgePrompt = `你是《心茶記》的獨立內容品質裁判（Editorial Judge）。請嚴格審核以下草稿，只輸出合法 JSON（不要 Markdown 圍欄）：
+{
+  "non_preaching": 1到5整數（5=完全去說教、並肩探索；1=出現「你應該/你必須/聽我的」等說教口吻）,
+  "novelty": 1到5整數（5=視角與開頭全新；1=與站內前文高度重複或開頭套路化）,
+  "depth": 1到5整數（5=具象畫面+心理機制+茶禪對比卡+有力提問；1=空泛雞湯）,
+  "critique": "若任一項低於4分，給出1句具體可執行的修改指令；否則填寫 PASS"
+}
+
+【站內最相關前文（不可重複）】
+${relatedList || '無'}
+
+【待審標題】${candidate.title_zh}
+【待審正文（前 1400 字）】
+${(candidate.body_zh || '').slice(0, 1400)}`;
+
+    const raw = await callLLM(judgePrompt, '你只輸出嚴格 JSON 評分結果。', false);
+    const jsonMatch = raw && raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return null;
+    const parsed = JSON.parse(jsonMatch[0]);
+    const minScore = Math.min(
+      Number(parsed.non_preaching) || 5,
+      Number(parsed.novelty) || 5,
+      Number(parsed.depth) || 5
+    );
+    return { passed: minScore >= 4, minScore, ...parsed };
+  } catch {
+    return null;
+  }
+}
+
+async function generateChineseDraft({ recentPosts, kbRelated, recentFeedback, openingModel, isFamilyScenario, forcedSlug, forcedTopic, retryHint }) {
   const scenarioRule = isFamilyScenario
     ? '   - **本篇情境比例輪值（家庭 20% 比例日）**：請以**真實家庭生活、親子互動、伴侶溝通或「高成就職場人下班回家後的角色轉換」**為主要案例場景（依然保有溫潤真實的深度，不刻意標榜頭銜）。'
     : '   - **本篇情境比例輪值（職場 80% 比例日）**：請以**真實職場管理、跨部門協作與中高階主管內在衝突情境**為主（不必刻意標榜過往企業頭銜，維持溫潤專業教練本色）。';
@@ -169,8 +224,9 @@ async function generateChineseDraft({ recentPosts, recentFeedback, openingModel,
 ${forcedTopic ? `【指定主題方向】\n請圍繞以下主題撰寫：${forcedTopic}\n` : ''}
 ${forcedSlug ? `【指定 Slug】請務必使用 slug: "${forcedSlug}"\n` : ''}
 【強制遵循規範】
-1. 避開近 30 天已發布的主題（嚴禁重複），並於內文自然參照 1–2 篇站內前文（使用相對路徑 Markdown 連結 \`[文章标题](/post/slug/)\`）：
-${recentPosts.slice(0, 12).map(p => `- ${p.title}  --> 站內連結: ${p.permalink}`).join('\n')}
+1. 避開近 30 天已發布的主題（嚴禁重複），並優先從「知識庫精準檢索前文」自然參照 1–2 篇（使用相對路徑 Markdown 連結 \`[文章标题](/post/slug/)\`）：
+${(kbRelated && kbRelated.length > 0 ? kbRelated : recentPosts.slice(0, 8)).map(p => `- ${p.title}  --> 站內連結: ${p.permalink}${p.goldQuote ? `（前文金句：${p.goldQuote}）` : ''}`).join('\n')}
+（近期已發布清單避重參考：${recentPosts.slice(0, 8).map(p => p.title).join(' / ')}）
 
 2. 場景與受眾比例設定（全站總體：職場 80% / 家庭 20%）：
 ${scenarioRule}
@@ -359,6 +415,7 @@ async function generateDailyPost(options = {}) {
   console.log(`\n=== 開始全自動產製 ${dateStr} 五步深度專欄 (dryRun=${dryRun}) ===`);
 
   const recentPosts = getRecentPostsSummary(30);
+  const kbRelated = queryKnowledgeBase(forcedTopic || '', 5);
   const recentFeedback = getRecentCoachFeedback(6);
   const dayNum = parseInt(dateStr.split('-')[2], 10) || 1;
   const openingModel = OPENING_MODELS[dayNum % OPENING_MODELS.length];
@@ -370,6 +427,7 @@ async function generateDailyPost(options = {}) {
     console.log(`✍️ [主筆生成 第 ${attempt}/3 次嘗試] 場景：${isFamilyScenario ? '家庭生活 (20%)' : '職場情境 (80%)'} | ${openingModel.split('（')[0]}`);
     const candidate = await generateChineseDraft({
       recentPosts,
+      kbRelated,
       recentFeedback,
       openingModel,
       isFamilyScenario,
@@ -386,6 +444,15 @@ async function generateDailyPost(options = {}) {
     candidate.body_zh = normalizeMarkdownBlocks(candidate.body_zh);
     const errors = validateChineseArticle(candidate.body_zh);
     if (errors.length === 0) {
+      const judge = await evaluateDraftWithJudge(candidate, kbRelated);
+      if (judge && !judge.passed && attempt < 3) {
+        console.warn(`⚖️ [LLM-as-a-Judge 品質退回] 評分 (去說教:${judge.non_preaching} / 新穎:${judge.novelty} / 深度:${judge.depth}) -> ${judge.critique}`);
+        retryHint = `獨立品質裁判建議重寫：${judge.critique}`;
+        continue;
+      }
+      if (judge) {
+        console.log(`⚖️ [LLM-as-a-Judge 驗收通過] 去說教:${judge.non_preaching} | 新穎:${judge.novelty} | 深度:${judge.depth}`);
+      }
       zhArticle = candidate;
       console.log(`✅ 中文深度結構驗收通過！（正文 ${candidate.body_zh.length} 字）`);
       break;
@@ -435,7 +502,14 @@ lang: en
     fs.writeFileSync(path.join(dryDir, `${dateStr}-${slug}.md`), zhFrontmatter + zhArticle.body_zh.trim() + '\n', 'utf8');
     fs.writeFileSync(path.join(dryDir, `${dateStr}-${slug}-en.md`), enFrontmatter + enArticle.body_en.trim() + '\n', 'utf8');
     console.log(`✅ [Dry-Run] 五步深度雙語文章已成功產製於 ${dryDir}（中文 ${zhArticle.body_zh.length} 字）`);
-    return { slug, title: zhArticle.title_zh, length: zhArticle.body_zh.length, dryRun: true };
+    if (!dryRun) {
+    try {
+      const { count } = buildKnowledgeBase();
+      console.log(`📚 知識庫索引已自動同步更新（共 ${count} 篇）`);
+    } catch (e) {}
+  }
+
+  return { slug, title: zhArticle.title_zh, length: zhArticle.body_zh.length, dryRun: true };
   }
 
   const zhPath = path.join(ROOT_DIR, '_posts', `${dateStr}-${slug}.md`);
@@ -469,6 +543,13 @@ lang: en
     execSync(`node .agents/skills/cross-strait-localization/scripts/lint_social_posts.js "${targetDirName}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
   }
 
+  if (!dryRun) {
+    try {
+      const { count } = buildKnowledgeBase();
+      console.log(`📚 知識庫索引已自動同步更新（共 ${count} 篇）`);
+    } catch (e) {}
+  }
+
   return {
     slug,
     title: zhArticle.title_zh,
@@ -499,4 +580,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { generateDailyPost, validateChineseArticle };
+module.exports = { generateDailyPost, validateChineseArticle, getRecentCoachFeedback };
