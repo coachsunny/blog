@@ -130,38 +130,41 @@ function vttTimeToAss(vttTime) {
 
 /**
  * Automatically wrap CJK text to fit 9:16 vertical video width (1080px)
- * Breaks text cleanly into 1 or at most 2 balanced lines without dangling punctuation
+ * Wraps cleanly into 2, 3, or more lines so every line stays <= maxChars without clipping
  */
 function wrapCjkText(text, maxChars = 15) {
   if (!text) return '';
   text = text.replace(/\\N/g, ' ').replace(/\s+/g, ' ').trim();
   if (text.length <= maxChars) return text;
 
-  // Find punctuation near midpoint
-  const puncRegex = /([，；：。？！』」])/g;
-  let matches = [];
-  let m;
-  while ((m = puncRegex.exec(text)) !== null) {
-    matches.push(m.index + 1);
-  }
+  const lines = [];
+  let remaining = text;
+  const breakPunc = /[，；：。？！』」、]/;
+  const leadingDangling = /^[，；：。？！』」、,.;:!?]/;
 
-  if (matches.length > 0) {
-    const half = Math.floor(text.length / 2);
-    // Find split point closest to center but ensuring neither half is < 5 chars
-    const validSplits = matches.filter(pos => pos >= 5 && (text.length - pos) >= 4);
-    if (validSplits.length > 0) {
-      const best = validSplits.reduce((prev, curr) => Math.abs(curr - half) < Math.abs(prev - half) ? curr : prev);
-      const p1 = text.slice(0, best).trim();
-      const p2 = text.slice(best).trim();
-      return `${p1}\\N${p2}`;
+  while (remaining.length > maxChars) {
+    let splitAt = -1;
+    // Prefer breaking right after punctuation within [4 .. maxChars]
+    for (let i = Math.min(maxChars - 1, remaining.length - 1); i >= 4; i--) {
+      if (breakPunc.test(remaining[i])) {
+        splitAt = i + 1;
+        break;
+      }
     }
+    if (splitAt === -1) {
+      splitAt = maxChars;
+      // Avoid leaving a dangling punctuation mark at the start of the next line
+      while (splitAt < remaining.length && leadingDangling.test(remaining[splitAt])) {
+        splitAt++;
+      }
+    }
+    lines.push(remaining.slice(0, splitAt).trim());
+    remaining = remaining.slice(splitAt).trim();
   }
-
-  // Fallback: split near half without breaking quote pairs
-  const half = Math.floor(text.length / 2);
-  const p1 = text.slice(0, half).trim();
-  const p2 = text.slice(half).trim();
-  return `${p1}\\N${p2}`;
+  if (remaining) {
+    lines.push(remaining);
+  }
+  return lines.join('\\N');
 }
 
 /**
@@ -185,7 +188,7 @@ function createAssSubtitles(assPath, vttPath, isXhs = false) {
       const [start, end] = timeLine.split('-->').map(s => s.trim());
       const rawText = lines.slice(lines.indexOf(timeLine) + 1).join(' ').trim();
       if (!rawText) continue;
-      const text = convertText(wrapCjkText(rawText, 16));
+      const text = convertText(wrapCjkText(rawText, 15));
       dialogueEvents += `Dialogue: 0,${vttTimeToAss(start)},${vttTimeToAss(end)},Default,,0,0,0,,${text}\n`;
     }
 
@@ -218,7 +221,7 @@ PlayResY: 1920
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Microsoft JhengHei,54,&H00FFFFFF,&H000000FF,&H00000000,&H90000000,-1,0,0,0,100,100,2,0,1,3.5,2,2,60,60,180,1
+Style: Default,Microsoft JhengHei,50,&H00FFFFFF,&H000000FF,&H00000000,&H90000000,-1,0,0,0,100,100,2,0,1,3.5,2,2,70,70,180,1
 Style: Watermark,Microsoft JhengHei,52,&H00EAF2EC,&H000000FF,&H00182C1F,&H80000000,-1,0,0,0,100,100,2,0,1,3.2,2,8,40,40,160,1
 
 [Events]
@@ -412,5 +415,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-  renderShortVideo
+  renderShortVideo,
+  wrapCjkText
 };

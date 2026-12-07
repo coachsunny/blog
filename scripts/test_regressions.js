@@ -109,7 +109,19 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/6`);
+  // Test 7: Multi-line CJK subtitle wrapping (never clip on 1080px width)
+  {
+    const { wrapCjkText } = require('../.agents/skills/mindtea-publish/scripts/render_short_video');
+    const sample = '今天試著問自己一句：如果把你原本想給對方的負面評價詞，換成一個看見他背後好意的正向特質，這段對話會怎麼重新開始？';
+    const wrapped = wrapCjkText(sample, 15);
+    const lines = wrapped.split('\\N');
+    assert(lines.length >= 3, `長句字幕應折行成 3 行以上，實際為 ${lines.length} 行`);
+    assert(lines.every(l => l.length <= 16), `每行字幕不可超過 16 字，實際: ${lines.map(l => l.length).join(',')}`);
+    console.log(`✅ [PASS 7/7] 短影音長句字幕多行自動折行正常（共 ${lines.length} 行，最長 ${Math.max(...lines.map(l => l.length))} 字）`);
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/7`);
 }
 
 run();
