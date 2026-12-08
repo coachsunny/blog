@@ -78,6 +78,17 @@ function findSocialAssetPackage(slug) {
 }
 
 async function runDailyPipeline() {
+  if (process.argv.includes('--listen-only')) {
+    console.log('=== 心茶記 · 24/7 Telegram 純監聽模式啟動 (--listen-only) ===');
+    const post = findLatestPost() || { slug: 'latest', permalink: 'https://blog.portal-coachsunny.com/' };
+    const social = findSocialAssetPackage(post.slug);
+    startListeningForApproval(async () => ({
+      url: post.permalink,
+      localDir: social ? social.fullPath : path.join(ROOT_DIR, 'social_posts')
+    }));
+    return;
+  }
+
   console.log('=== 心茶記 · 晨間自主守護中樞啟動 (Option C) ===');
   console.log(`執行時間：${new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })}`);
 

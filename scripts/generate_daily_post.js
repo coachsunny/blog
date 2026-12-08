@@ -366,13 +366,16 @@ function getNextPendingCoachNote() {
   const queuePath = path.join(ROOT_DIR, '_drafts', 'coach_notes_queue.jsonl');
   if (!fs.existsSync(queuePath)) return null;
   const lines = fs.readFileSync(queuePath, 'utf8').trim().split('\n').filter(Boolean);
+  const pending = [];
   for (const l of lines) {
     try {
       const obj = JSON.parse(l);
-      if (obj && obj.status === 'pending' && obj.noteText) return obj;
+      if (obj && obj.status === 'pending' && obj.noteText) pending.push(obj);
     } catch {}
   }
-  return null;
+  if (pending.length === 0) return null;
+  // Telegram /note 或教練即時靈感 (note_*) 優先插單，其次才消耗 NotebookLM 佇列
+  return pending.find(o => String(o.id || '').startsWith('note_')) || pending[0];
 }
 
 function markCoachNoteUsed(noteId, slug) {

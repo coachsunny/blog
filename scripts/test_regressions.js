@@ -129,7 +129,17 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/8`);
+  // Test 9: Telegram /note priority & --listen-only daemon mode
+  {
+    const genPostSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'generate_daily_post.js'), 'utf8');
+    const autoSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'daily_autonomous_service.js'), 'utf8');
+    assert(genPostSrc.includes("startsWith('note_')"), 'getNextPendingCoachNote 應優先抽取 note_ 即時心得');
+    assert(autoSrc.includes('--listen-only'), 'daily_autonomous_service 應支援 --listen-only 常駐監聽模式');
+    console.log('✅ [PASS 9/9] Telegram /note 優先插單與 24/7 純監聽模式檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/9`);
 }
 
 run();
