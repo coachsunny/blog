@@ -397,7 +397,7 @@ function renderShortVideo(targetFolder, options = {}) {
     cmd = `"${ffmpeg}" -y -loop 1 -framerate 30 -i "${coverFileName}" -i "${voiceFileName}" -filter_complex "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,eq=contrast=1.04:brightness=0.01[bg];[bg]subtitles=${assFileName}[v]" -map "[v]" -map 1:a -c:v libx264 ${encPreset} -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest "${outVideoFileName}"`;
   }
 
-  execSync(cmd, { cwd: folder, stdio: 'inherit', timeout: process.platform === 'win32' ? 120000 : 300000 });
+  execSync(cmd, { cwd: folder, stdio: 'inherit', timeout: process.platform === 'win32' ? 120000 : 480000 });
 
   if (fs.existsSync(outVideo)) {
     const stat = fs.statSync(outVideo);
