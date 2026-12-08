@@ -80,8 +80,11 @@ function synthesizeVoice(text, outAudioPath) {
   if (fs.existsSync(pyScript)) {
     console.log('🎤 使用微軟自然神經教練男聲合成語音 (zh-TW-YunJheNeural / zh-CN-YunyangNeural)...');
     fs.writeFileSync(tmpTextFile, textForTts, 'utf8');
+    const repoRoot = findRepoRoot(__dirname);
+    const venvPy = path.join(repoRoot, 'venv', 'bin', 'python');
+    const pyBin = fs.existsSync(venvPy) ? `"${venvPy}"` : (process.platform === 'win32' ? 'python' : 'python3');
     try {
-      const cmd = `python "${pyScript}" "${tmpTextFile}" "${outAudioPath}" "${vttPath}"`;
+      const cmd = `${pyBin} "${pyScript}" "${tmpTextFile}" "${outAudioPath}" "${vttPath}"`;
       execSync(cmd, { stdio: 'inherit', env: utf8Env, timeout: 120000 });
       if (fs.existsSync(outAudioPath) && fs.statSync(outAudioPath).size > 1000) {
         return;
@@ -210,6 +213,10 @@ Dialogue: 0,0:00:23.50,0:00:34.00,Default,,0,0,0,,搜尋「心茶記 教練」�
 `;
   }
 
+  const fontName = process.platform === 'win32'
+    ? 'Microsoft JhengHei'
+    : (isXhs ? 'Noto Sans CJK SC' : 'Noto Sans CJK TC');
+
   const assContent = `[Script Info]
 Title: Mind Tea Journal Short Video
 ScriptType: v4.00+
@@ -221,8 +228,8 @@ PlayResY: 1920
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Microsoft JhengHei,50,&H00FFFFFF,&H000000FF,&H00000000,&H90000000,-1,0,0,0,100,100,2,0,1,3.5,2,2,70,70,180,1
-Style: Watermark,Microsoft JhengHei,52,&H00EAF2EC,&H000000FF,&H00182C1F,&H80000000,-1,0,0,0,100,100,2,0,1,3.2,2,8,40,40,160,1
+Style: Default,${fontName},50,&H00FFFFFF,&H000000FF,&H00000000,&H90000000,-1,0,0,0,100,100,2,0,1,3.5,2,2,70,70,180,1
+Style: Watermark,${fontName},52,&H00EAF2EC,&H000000FF,&H00182C1F,&H80000000,-1,0,0,0,100,100,2,0,1,3.2,2,8,40,40,160,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -382,13 +389,15 @@ function renderShortVideo(targetFolder, options = {}) {
     }
 
     const filterComplex = `${filterPipes}[vfade]eq=contrast=1.04:brightness=0.01,subtitles=${assFileName}[v]`;
-    cmd = `"${ffmpeg}" -y ${inputArgs}-i "${voiceFileName}" -filter_complex "${filterComplex}" -map "[v]" -map ${sceneFiles.length}:a -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -t ${dur} "${outVideoFileName}"`;
+    const encPreset = process.platform === 'win32' ? '-preset fast' : '-preset veryfast -threads 2';
+    cmd = `"${ffmpeg}" -y ${inputArgs}-i "${voiceFileName}" -filter_complex "${filterComplex}" -map "[v]" -map ${sceneFiles.length}:a -c:v libx264 ${encPreset} -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -t ${dur} "${outVideoFileName}"`;
   } else {
     // Single image fallback
-    cmd = `"${ffmpeg}" -y -loop 1 -framerate 30 -i "${coverFileName}" -i "${voiceFileName}" -filter_complex "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,eq=contrast=1.04:brightness=0.01[bg];[bg]subtitles=${assFileName}[v]" -map "[v]" -map 1:a -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest "${outVideoFileName}"`;
+    const encPreset = process.platform === 'win32' ? '-preset fast' : '-preset veryfast -threads 2';
+    cmd = `"${ffmpeg}" -y -loop 1 -framerate 30 -i "${coverFileName}" -i "${voiceFileName}" -filter_complex "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,eq=contrast=1.04:brightness=0.01[bg];[bg]subtitles=${assFileName}[v]" -map "[v]" -map 1:a -c:v libx264 ${encPreset} -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest "${outVideoFileName}"`;
   }
 
-  execSync(cmd, { cwd: folder, stdio: 'inherit', timeout: 120000 });
+  execSync(cmd, { cwd: folder, stdio: 'inherit', timeout: process.platform === 'win32' ? 120000 : 300000 });
 
   if (fs.existsSync(outVideo)) {
     const stat = fs.statSync(outVideo);
