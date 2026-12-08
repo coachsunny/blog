@@ -139,7 +139,15 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/9`);
+  // Test 10: Daily pipeline auto-renders both Traditional and XHS Simplified short videos
+  {
+    const genPostSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'generate_daily_post.js'), 'utf8');
+    assert(genPostSrc.includes('render_short_video.js') && genPostSrc.includes('--xhs'), 'generate_daily_post 必須同時自動渲染繁體版與 --xhs 小紅書簡體版短影音');
+    console.log('✅ [PASS 10/10] 每日產製管線已同時納入繁體版與 --xhs 小紅書簡體版短影音');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/10`);
 }
 
 run();
