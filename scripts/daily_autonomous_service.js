@@ -157,12 +157,12 @@ async function runDailyPipeline() {
     console.log('\n[3/4] 執行文章自主上線部署並向 Sunny 教練通報...');
     if (!isDryRun) {
       try {
-        execSync('git add _posts/*.md QA_REPORT_LATEST.md', { cwd: ROOT_DIR });
-        const status = execSync('git status --porcelain', { cwd: ROOT_DIR }).toString().trim();
+        execSync('git add _posts/*.md _knowledge_base/kb_index.json QA_REPORT_LATEST.md', { cwd: ROOT_DIR });
+        const status = execSync('git status --porcelain -- _posts QA_REPORT_LATEST.md _knowledge_base', { cwd: ROOT_DIR }).toString().trim();
         if (status) {
           execSync(`git commit -m "publish(${todayStr}): ${post.slug}"`, { cwd: ROOT_DIR });
         }
-        execSync('git pull --rebase origin main', { cwd: ROOT_DIR });
+        execSync('git pull --rebase --autostash origin main', { cwd: ROOT_DIR });
         execSync('git push origin main', { cwd: ROOT_DIR });
         fs.writeFileSync(stateFilePath, JSON.stringify({
           date: todayStr,

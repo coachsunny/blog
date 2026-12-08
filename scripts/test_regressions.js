@@ -121,7 +121,15 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/7`);
+  // Test 8: Autonomous service uses --autostash on git pull --rebase (never blocked by dirty .pyc/local files)
+  {
+    const autoSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'daily_autonomous_service.js'), 'utf8');
+    assert(autoSrc.includes('git pull --rebase --autostash origin main'), 'daily_autonomous_service 必須包含 --autostash 避免推送被卡住');
+    console.log('✅ [PASS 8/8] 晨間自動推送具備 --autostash 防卡死保護');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/8`);
 }
 
 run();
