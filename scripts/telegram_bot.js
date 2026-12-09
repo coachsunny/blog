@@ -101,7 +101,7 @@ async function callGemini(userPrompt, systemPrompt = '', retries = 1, history = 
     return null;
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
   const contents = [
     ...history,
     {
@@ -127,7 +127,10 @@ async function callGemini(userPrompt, systemPrompt = '', retries = 1, history = 
       });
       const data = await res.json();
       if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-        return data.candidates[0].content.parts.map(p => p.text).join('\n');
+        return data.candidates[0].content.parts.map(p => p.text).filter(Boolean).join('\n');
+      }
+      if (data.error) {
+        console.warn('[Gemini API] 回應異常:', data.error.code, data.error.message);
       }
       return null;
     } catch (err) {
