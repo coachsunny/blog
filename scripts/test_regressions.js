@@ -147,7 +147,17 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/10`);
+  // Test 11: Scene rotation & recent opening anti-repetition guard (prevents consecutive "会议室" openings)
+  {
+    const { WORKPLACE_SCENES, getRecentOpeningClues } = require('./generate_daily_post');
+    assert(Array.isArray(WORKPLACE_SCENES) && WORKPLACE_SCENES.length >= 6, '應具備至少 6 種職場微場景輪替');
+    const clues = getRecentOpeningClues(3);
+    assert(clues.bannedWords.includes('会议室'), '最近 3 篇含會議室時應自動列入開頭禁用詞');
+    console.log(`✅ [PASS 11/11] 職場微場景輪替 (${WORKPLACE_SCENES.length} 種) 與開頭防重複偵測正常 (禁用: ${clues.bannedWords.join(',')})`);
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/11`);
 }
 
 run();

@@ -86,6 +86,48 @@ function recordLearning(lessonText, category = 'auto_reflexion') {
   } catch {}
 }
 
+const WORKPLACE_SCENES = [
+  '清晨通勤车厢 / 高铁座位或红灯前的驾驶座（独处沉思微光）',
+  '深夜书房 / 电脑屏幕微光前（一盏台灯与未关的文档）',
+  '街角咖啡馆 / 午休安静茶室（一对一深度对谈）',
+  '公司茶水间 / 电梯口或走廊转角（短暂停顿与擦肩瞬间）',
+  '机场候机室 / 出差酒店书桌（抽离日常后的安静反观）',
+  '公园晨跑步道 / 傍晚散步街角（身体放松后的觉察时刻）',
+  '傍晚阳台 / 下班踏进家门换鞋的那一刻（职场与生活角色切换）',
+  '小型讨论室 / 线上视讯通话结束后的静音时刻（不得用“会议室的门合上”老套路）'
+];
+
+const FAMILY_SCENES = [
+  '周末客厅沙发 / 阳台的晨光茶席',
+  '深夜厨房灯光下 / 收拾完的餐桌旁',
+  '接送孩子放学的车内 / 晚饭后的散步小路'
+];
+
+function getRecentOpeningClues(limit = 3) {
+  const postsDir = path.join(ROOT_DIR, '_posts');
+  if (!fs.existsSync(postsDir)) return { recentOpenings: [], bannedWords: ['会议室', '林经理', '林总监'] };
+  const files = fs.readdirSync(postsDir)
+    .filter(f => f.endsWith('.md') && !f.endsWith('-en.md'))
+    .sort()
+    .reverse()
+    .slice(0, limit);
+
+  const recentOpenings = [];
+  const bannedSet = new Set();
+  const sceneKeywords = ['会议室', '咖啡馆', '茶水间', '厨房', '电梯', '书房', '机场', '车厢'];
+  const surnameKeywords = ['林经理', '林总监', '林主管', '陈经理', '张经理', '李经理', '王经理'];
+
+  for (const f of files) {
+    const raw = fs.readFileSync(path.join(postsDir, f), 'utf8').replace(/^---[\s\S]*?---\s*/, '');
+    const firstPara = (raw.split(/\r?\n\r?\n/)[0] || '').trim();
+    recentOpenings.push(firstPara.slice(0, 60));
+    for (const kw of [...sceneKeywords, ...surnameKeywords]) {
+      if (firstPara.includes(kw)) bannedSet.add(kw);
+    }
+  }
+  return { recentOpenings, bannedWords: Array.from(bannedSet) };
+}
+
 const OPENING_MODELS = [
   '模型 1：現場微對話 / 留白切入（以真實教練與來訪者的微對話開場，嚴禁使用「客户端」，請稱呼「来访者」或「伙伴」）',
   '模型 2：畫面定格 / 感官白描切入（聚焦光影、氣味、身體微動作與場景細節）',
@@ -179,16 +221,20 @@ function parseEnglishSections(raw) {
   return { title_en, categories_en, tags_en, body_en };
 }
 
-async function evaluateDraftWithJudge(candidate, kbRelated = []) {
+async function evaluateDraftWithJudge(candidate, kbRelated = [], openingClues = { bannedWords: [] }) {
   try {
     const relatedList = kbRelated.map(r => `- ${r.title}（金句：${r.goldQuote || '無'}）`).join('\n');
+    const bannedList = (openingClues.bannedWords || []).join('、');
     const judgePrompt = `你是《心茶記》的獨立內容品質裁判（Editorial Judge）。請嚴格審核以下草稿，只輸出合法 JSON（不要 Markdown 圍欄）：
 {
   "non_preaching": 1到5整數（5=完全去說教、並肩探索；1=出現「你應該/你必須/聽我的」等說教口吻）,
-  "novelty": 1到5整數（5=視角與開頭全新；1=與站內前文高度重複或開頭套路化）,
+  "novelty": 1到5整數（5=視角與開頭場景全新；1=與站內前文重複，或開頭又出現近3篇禁用場景詞如「${bannedList || '會議室'}」）,
   "depth": 1到5整數（5=具象畫面+心理機制+茶禪對比卡+有力提問；1=空泛雞湯）,
   "critique": "若任一項低於4分，給出1句具體可執行的修改指令；否則填寫 PASS"
 }
+
+【近 3 篇已用過、本篇禁止在開頭重複的場景/人稱詞】
+${bannedList || '無'}
 
 【站內最相關前文（不可重複）】
 ${relatedList || '無'}
@@ -212,10 +258,13 @@ ${(candidate.body_zh || '').slice(0, 1400)}`;
   }
 }
 
-async function generateChineseDraft({ recentPosts, kbRelated, recentFeedback, openingModel, isFamilyScenario, forcedSlug, forcedTopic, retryHint }) {
+async function generateChineseDraft({ recentPosts, kbRelated, recentFeedback, openingModel, sceneSetting, openingClues, isFamilyScenario, forcedSlug, forcedTopic, retryHint }) {
   const scenarioRule = isFamilyScenario
     ? '   - **本篇情境比例輪值（家庭 20% 比例日）**：請以**真實家庭生活、親子互動、伴侶溝通或「高成就職場人下班回家後的角色轉換」**為主要案例場景（依然保有溫潤真實的深度，不刻意標榜頭銜）。'
     : '   - **本篇情境比例輪值（職場 80% 比例日）**：請以**真實職場管理、跨部門協作與中高階主管內在衝突情境**為主（不必刻意標榜過往企業頭銜，維持溫潤專業教練本色）。';
+  const bannedScenesText = (openingClues && openingClues.bannedWords && openingClues.bannedWords.length > 0)
+    ? openingClues.bannedWords.join('、')
+    : '会议室、林经理、林总监';
 
   const prompt = `你是《心茶記》(Mind Tea Journal) 的首席 ICF 專業教練主筆。請為創辦人 Sunny 教練撰寫一篇雜誌級深度中文專欄（**目標字數：1,800 到 2,400 個簡體中文字**，嚴禁寫成精簡摘要或大綱）。
 
@@ -234,6 +283,8 @@ ${scenarioRule}
 ${recentFeedback.map(f => `- ${f}`).join('\n')}
 
 4. 本篇強制開頭模型：${openingModel}
+   - **本篇強制開頭微場景**：請將開頭第一段畫面設定在「**${sceneSetting}**」，嚴禁偷懶寫回老套的辦公室會議室！
+   - **近 3 篇開頭禁用詞（防審美疲勞）**：絕對禁止在開頭出現以下近期已用過的地點或人物稱呼：**${bannedScenesText}**。
    - **絕對禁止**在開頭前 100 字使用「你是否曾」「你有没有过」「你一定遇过」等第二人稱設問句！
    - **絕對禁止**使用「客户端」一詞，來訪的對話對象一律稱「来访者」或「伙伴」。
 4. 嚴格落實「五步結構」與 Markdown 格式範式（每步之間以 \`---\` 分隔，共 1,800–2,400 字）：
@@ -418,19 +469,26 @@ async function generateDailyPost(options = {}) {
   const recentPosts = getRecentPostsSummary(30);
   const kbRelated = queryKnowledgeBase(forcedTopic || '', 5);
   const recentFeedback = getRecentCoachFeedback(6);
+  const openingClues = getRecentOpeningClues(3);
+  const postCountOffset = fs.readdirSync(path.join(ROOT_DIR, '_posts')).filter(f => f.endsWith('.md') && !f.endsWith('-en.md')).length;
   const dayNum = parseInt(dateStr.split('-')[2], 10) || 1;
-  const openingModel = OPENING_MODELS[dayNum % OPENING_MODELS.length];
+  const openingModel = OPENING_MODELS[(dayNum + postCountOffset) % OPENING_MODELS.length];
   const isFamilyScenario = (dayNum % 5 === 0);
+  const sceneSetting = isFamilyScenario
+    ? FAMILY_SCENES[(dayNum + postCountOffset) % FAMILY_SCENES.length]
+    : WORKPLACE_SCENES[(dayNum + postCountOffset) % WORKPLACE_SCENES.length];
 
   let zhArticle = null;
   let retryHint = '';
   for (let attempt = 1; attempt <= 3; attempt++) {
-    console.log(`✍️ [主筆生成 第 ${attempt}/3 次嘗試] 場景：${isFamilyScenario ? '家庭生活 (20%)' : '職場情境 (80%)'} | ${openingModel.split('（')[0]}`);
+    console.log(`✍️ [主筆生成 第 ${attempt}/3 次嘗試] 場景：${isFamilyScenario ? '家庭 (20%)' : '職場 (80%)'} [${sceneSetting.split('（')[0]}] | ${openingModel.split('（')[0]}`);
     const candidate = await generateChineseDraft({
       recentPosts,
       kbRelated,
       recentFeedback,
       openingModel,
+      sceneSetting,
+      openingClues,
       isFamilyScenario,
       forcedSlug,
       forcedTopic,
@@ -445,7 +503,7 @@ async function generateDailyPost(options = {}) {
     candidate.body_zh = normalizeMarkdownBlocks(candidate.body_zh);
     const errors = validateChineseArticle(candidate.body_zh);
     if (errors.length === 0) {
-      const judge = await evaluateDraftWithJudge(candidate, kbRelated);
+      const judge = await evaluateDraftWithJudge(candidate, kbRelated, openingClues);
       if (judge && !judge.passed && attempt < 3) {
         console.warn(`⚖️ [LLM-as-a-Judge 品質退回] 評分 (去說教:${judge.non_preaching} / 新穎:${judge.novelty} / 深度:${judge.depth}) -> ${judge.critique}`);
         if (judge.critique && judge.critique !== 'PASS') {
@@ -578,4 +636,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { generateDailyPost, validateChineseArticle, getRecentCoachFeedback, recordLearning };
+module.exports = { generateDailyPost, validateChineseArticle, getRecentCoachFeedback, recordLearning, getRecentOpeningClues, WORKPLACE_SCENES };
