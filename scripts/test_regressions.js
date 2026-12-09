@@ -157,12 +157,13 @@ function run() {
     passed++;
   }
 
-  // Test 12: Gemini text fallback uses active model (not deprecated gemini-2.5-flash) and logs errors
+  // Test 12: Gemini text fallback uses active model (not deprecated gemini-2.5-flash) and supports 404 self-healing
   {
     const tgSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'telegram_bot.js'), 'utf8');
     assert(!tgSrc.includes('models/gemini-2.5-flash:generateContent'), 'telegram_bot.js 不可使用已淘汰的 gemini-2.5-flash 文字端點');
-    assert(tgSrc.includes('models/gemini-3.5-flash-lite:generateContent'), 'telegram_bot.js 應使用有效的 gemini-3.5-flash-lite 端點');
-    console.log('✅ [PASS 12/12] Gemini 備援文字端點版本與錯誤記錄檢查通過');
+    assert(tgSrc.includes('gemini-3.5-flash-lite'), 'telegram_bot.js 應預設使用有效的 gemini-3.5-flash-lite');
+    assert(tgSrc.includes('resolveActiveGeminiFlashModel'), 'telegram_bot.js 應具備 404 模型淘汰自動自癒切換函數');
+    console.log('✅ [PASS 12/12] Gemini 備援端點版本與 404 自動自癒機制檢查通過');
     passed++;
   }
 

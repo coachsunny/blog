@@ -92,8 +92,33 @@ async function callLLM(userPrompt, systemPrompt = '', retries = 1, history = [])
   return await callGemini(userPrompt, systemPrompt, retries, history);
 }
 
+let activeGeminiTextModel = 'gemini-3.5-flash-lite';
+
+async function resolveActiveGeminiFlashModel(apiKey) {
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`, {
+      signal: AbortSignal.timeout(15000)
+    });
+    const data = await res.json();
+    const models = (data && data.models) || [];
+    const candidates = models
+      .filter(m =>
+        Array.isArray(m.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes('generateContent') &&
+        /gemini-.*flash/i.test(m.name) &&
+        !/image|tts|audio|live|thinking|exp/i.test(m.name)
+      )
+      .map(m => m.name.replace(/^models\//, ''))
+      .sort()
+      .reverse();
+    return candidates[0] || null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * 調用 Google 官方 Gemini 2.5 Flash 大腦進行即時語意推理（含 45s 超時與自動重試）
+ * 調用 Google 官方 Gemini Flash 大腦進行即時語意推理（含 45s 超時、自動重試與 404 模型淘汰自癒）
  */
 async function callGemini(userPrompt, systemPrompt = '', retries = 1, history = []) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -101,7 +126,6 @@ async function callGemini(userPrompt, systemPrompt = '', retries = 1, history = 
     return null;
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
   const contents = [
     ...history,
     {
@@ -119,6 +143,7 @@ async function callGemini(userPrompt, systemPrompt = '', retries = 1, history = 
 
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${activeGeminiTextModel}:generateContent?key=${apiKey}`;
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -131,6 +156,14 @@ async function callGemini(userPrompt, systemPrompt = '', retries = 1, history = 
       }
       if (data.error) {
         console.warn('[Gemini API] 回應異常:', data.error.code, data.error.message);
+        if (data.error.code === 404 || /no longer available|not found/i.test(data.error.message || '')) {
+          const nextModel = await resolveActiveGeminiFlashModel(apiKey);
+          if (nextModel && nextModel !== activeGeminiTextModel) {
+            console.warn(`🔄 [Gemini 自癒切換] ${activeGeminiTextModel} 已淘汰，自動切換至 ${nextModel}`);
+            activeGeminiTextModel = nextModel;
+            continue;
+          }
+        }
       }
       return null;
     } catch (err) {
