@@ -152,7 +152,7 @@ function run() {
     const { WORKPLACE_SCENES, getRecentOpeningClues } = require('./generate_daily_post');
     assert(Array.isArray(WORKPLACE_SCENES) && WORKPLACE_SCENES.length >= 6, '應具備至少 6 種職場微場景輪替');
     const clues = getRecentOpeningClues(3);
-    assert(Array.isArray(clues.bannedWords) && Array.isArray(clues.openings) && clues.openings.length >= 1, '應能回傳近期開頭場景與禁用詞清單');
+    assert(Array.isArray(clues.bannedWords) && Array.isArray(clues.recentOpenings) && clues.recentOpenings.length >= 1, '應能回傳近期開頭場景與禁用詞清單');
     console.log(`✅ [PASS 11/13] 職場微場景輪替 (${WORKPLACE_SCENES.length} 種) 與開頭防重複偵測正常 (禁用: ${clues.bannedWords.join(',') || '無'})`);
     passed++;
   }
