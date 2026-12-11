@@ -240,12 +240,12 @@ function renderHealthCardSvg(records) {
     <rect width="204" height="96" rx="12" fill="#F3EFE6" stroke="#E5DEC9"/>
     <text x="16" y="28" font-family="Noto Sans CJK TC, sans-serif" font-size="13" fill="#6B746E">磁碟 / 記憶體佔用</text>
     <text x="16" y="66" font-family="Noto Sans CJK TC, sans-serif" font-size="28" font-weight="700" fill="#2C3531">${latest.diskUsedPct ?? '--'}% / ${latest.ramUsedPct ?? '--'}%</text>
-    <text x="16" y="84" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#858D87">剩餘空間 ${latest.diskAvailGb ?? '--'} GB · RAM 可用 ${latest.ramAvailMb ?? '--'} MB</text>
+    <text x="16" y="84" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#858D87">剩 ${latest.diskAvailGb ?? '--'} GB · 可用 ${latest.ramAvailMb ?? '--'} MB</text>
   </g>
   <g transform="translate(708,116)">
     <rect width="204" height="96" rx="12" fill="#F3EFE6" stroke="#E5DEC9"/>
     <text x="16" y="28" font-family="Noto Sans CJK TC, sans-serif" font-size="13" fill="#6B746E">Git 倉庫 / 社群影音包</text>
-    <text x="16" y="66" font-family="Noto Sans CJK TC, sans-serif" font-size="26" font-weight="700" fill="#3B5B76">${latest.gitSizeMb ?? '--'} / ${latest.socialPostsMb ?? '--'} MB</text>
+    <text x="16" y="66" font-family="Noto Sans CJK TC, sans-serif" font-size="21" font-weight="700" fill="#3B5B76">${latest.gitSizeMb ?? '--'} / ${latest.socialPostsMb ?? '--'} MB</text>
     <text x="16" y="84" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#858D87">GitHub 建議上限：1000 MB</text>
   </g>
 
