@@ -1,7 +1,57 @@
 {
-  "updatedAt": "2026-12-10T13:57:12.040Z",
-  "totalPosts": 80,
+  "updatedAt": "2026-12-11T23:39:11.690Z",
+  "totalPosts": 82,
   "entries": [
+    {
+      "file": "2026-12-12-three-way-reframing-break-single-conclusion-deadlock.md",
+      "slug": "three-way-reframing-break-single-conclusion-deadlock",
+      "date": "2026-12-12",
+      "permalink": "/post/three-way-reframing-break-single-conclusion-deadlock/",
+      "title": "被单一结论卡死时怎么破题？用“向上、向下、横向”三种归类打开对话维度",
+      "description": "团队各执一词，往往不是谁对谁错，而是所有人在同一个层级上争论。本文从公园跑道上的一场自我对话出发，拆解“向上、向下、横向”三种归类如何打开对话维度，附教练觉察提问与今日茶席微步实验，帮你在僵局里看见原本没注意到的切入点。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "沟通破局",
+        "语言归类",
+        "会议僵局",
+        "教练提问",
+        "ICF专业教练",
+        "心茶记"
+      ],
+      "headings": [
+        "一、为什么同一个层级上的争论，注定走不出来",
+        "二、把“向上、向下、横向”放回茶席"
+      ],
+      "goldQuote": "卡住你的从来不是那个结论，而是你只肯站在它的同一层看它。"
+    },
+    {
+      "file": "2026-12-11-why-old-beliefs-need-a-museum-of-beliefs.md",
+      "slug": "why-old-beliefs-need-a-museum-of-beliefs",
+      "date": "2026-12-11",
+      "permalink": "/post/why-old-beliefs-need-a-museum-of-beliefs/",
+      "title": "为什么旧观念用逻辑改不掉？因为你没帮它放进“信念博物馆”",
+      "description": "职场里那些“凡事亲力亲为才安全”的旧信念，为什么讲道理也改不掉？因为直接否定它，等于否定过去的自己。本文从《语言的魔力》的信念循环出发，谈如何先安顿状态、感谢旧信念的保护，再让它自然退场，住进“曾经相信”的博物馆。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "信念改变",
+        "NLP回应术",
+        "职场信念",
+        "亲力亲为",
+        "ICF专业教练",
+        "心茶记"
+      ],
+      "headings": [
+        "一、讲道理改不掉的，往往不是观念，是身份",
+        "二、先安顿状态，再谈改变"
+      ],
+      "goldQuote": "旧信念不是要被击败的敌人，而是要被好好送走的旧友；你给它一座博物馆，它才肯把方向盘还给你。"
+    },
     {
       "file": "2026-12-10-as-if-framework-bypass-self-doubt.md",
       "slug": "as-if-framework-bypass-self-doubt",
