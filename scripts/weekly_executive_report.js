@@ -58,10 +58,32 @@ function getRecentFeedbackCount() {
   return { total: lines.length, recent };
 }
 
+function getLearningImpactStats() {
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const countRecent = (relPath, dateFields = ['timestamp', 'createdAt']) => {
+    const full = path.join(ROOT_DIR, relPath);
+    if (!fs.existsSync(full)) return 0;
+    let count = 0;
+    for (const l of fs.readFileSync(full, 'utf8').trim().split('\n').filter(Boolean)) {
+      try {
+        const o = JSON.parse(l);
+        const ts = dateFields.map(k => o[k]).find(Boolean);
+        if (ts && new Date(ts).getTime() >= cutoff) count++;
+      } catch {}
+    }
+    return count;
+  };
+  return {
+    rdSessions: countRecent('_drafts/daily_rd_journal.jsonl'),
+    newTopics: countRecent('_drafts/coach_notes_queue.jsonl')
+  };
+}
+
 async function sendWeeklyReport() {
   const posts = getLast7DaysPosts();
   const avgChars = posts.length ? Math.round(posts.reduce((s, p) => s + p.chars, 0) / posts.length) : 0;
   const feedback = getRecentFeedbackCount();
+  const learning = getLearningImpactStats();
 
   let qaSummary = 'P0: 0';
   try {
@@ -100,7 +122,8 @@ async function sendWeeklyReport() {
     `✍️ *主筆夥伴產出*：共 ${posts.length} 篇深度專欄（平均 ${avgChars} 字）\n` +
     posts.map(p => `  • ${p.date} (${p.chars}字)：${p.title.slice(0, 26)}...`).join('\n') + `\n\n` +
     `🛡️ *品質守門員*：${qaSummary}\n` +
-    `🧠 *教練反饋學習*：本週收錄 ${feedback.recent.length} 則來自您的實戰校準指令（累計 ${feedback.total} 則）。\n\n` +
+    `🧠 *教練反饋學習*：本週收錄 ${feedback.recent.length} 則來自您的實戰校準指令（累計 ${feedback.total} 則）。\n` +
+    `🌱 *學習轉化成果*：近 7 天深度研讀 ${learning.rdSessions} 次 ➔ 轉化寫入準則 ${feedback.recent.length} 條、新增選題 ${learning.newTopics} 篇。\n\n` +
     `🎯 *行銷營運 PDCA 成效監控*：\n` +
     `${pdcaText}\n\n` +
     `_祝 Sunny 教練新的一週心流穩定、茶香常伴！☕_`;
