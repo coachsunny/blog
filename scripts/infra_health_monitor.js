@@ -296,9 +296,54 @@ function renderHealthCardPng(outputPngPath = DEFAULT_PNG_PATH) {
   return outputPngPath;
 }
 
+function pruneOldSocialVideos(retentionDays = 30, dryRun = false) {
+  // 安全鐵律：僅在遠端 Linux (r3700) 執行清理，絕不刪除本機 Windows 備份
+  if (process.platform !== 'linux') {
+    return { skipped: true, reason: 'non-linux-backup-host', deletedFiles: 0, freedMb: 0 };
+  }
+  const socialRoot = path.join(ROOT_DIR, 'social_posts');
+  if (!fs.existsSync(socialRoot)) {
+    return { skipped: false, deletedFiles: 0, freedMb: 0 };
+  }
+  const cutoffMs = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
+  let deletedFiles = 0;
+  let freedBytes = 0;
+
+  for (const ent of fs.readdirSync(socialRoot, { withFileTypes: true })) {
+    if (!ent.isDirectory()) continue;
+    const m = ent.name.match(/^(\d{4}-\d{2}-\d{2})_/);
+    if (!m) continue;
+    const dirTime = new Date(`${m[1]}T00:00:00+08:00`).getTime();
+    if (!Number.isFinite(dirTime) || dirTime >= cutoffMs) continue;
+
+    const dirPath = path.join(socialRoot, ent.name);
+    for (const f of fs.readdirSync(dirPath)) {
+      if (!/^short_video.*\.mp4$/i.test(f)) continue;
+      const fp = path.join(dirPath, f);
+      try {
+        const size = fs.statSync(fp).size;
+        if (!dryRun) fs.unlinkSync(fp);
+        deletedFiles++;
+        freedBytes += size;
+      } catch (e) {}
+    }
+  }
+  return {
+    skipped: false,
+    dryRun,
+    retentionDays,
+    deletedFiles,
+    freedMb: Number((freedBytes / 1024 / 1024).toFixed(2))
+  };
+}
+
 if (require.main === module) {
   const argv = process.argv.slice(2);
-  if (argv.includes('--render')) {
+  if (argv.includes('--prune')) {
+    const dryRun = argv.includes('--dry-run');
+    const res = pruneOldSocialVideos(30, dryRun);
+    console.log(`🧹 30 天過期短影音清理${dryRun ? ' (DRY-RUN)' : ''}:`, JSON.stringify(res));
+  } else if (argv.includes('--render')) {
     const idx = argv.indexOf('--render');
     const out = argv[idx + 1] && !argv[idx + 1].startsWith('--') ? path.resolve(ROOT_DIR, argv[idx + 1]) : DEFAULT_PNG_PATH;
     const snap = collectAndRecord();
@@ -322,5 +367,6 @@ module.exports = {
   loadMetrics,
   checkAnomalies,
   renderHealthCardSvg,
-  renderHealthCardPng
+  renderHealthCardPng,
+  pruneOldSocialVideos
 };

@@ -8,7 +8,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const { loadEnv, sendMessage, sendPhoto } = require('./telegram_bot');
 const { analyzeSiteMetrics } = require('./periodic_site_audit');
-const { collectAndRecord, checkAnomalies, renderHealthCardPng } = require('./infra_health_monitor');
+const { collectAndRecord, checkAnomalies, renderHealthCardPng, pruneOldSocialVideos } = require('./infra_health_monitor');
 
 loadEnv();
 
@@ -132,6 +132,10 @@ async function sendWeeklyReport() {
   await sendMessage(report);
 
   try {
+    const pruneRes = pruneOldSocialVideos(30, false);
+    if (pruneRes.deletedFiles > 0) {
+      console.log(`🧹 已清理超過 30 天的舊短影音 ${pruneRes.deletedFiles} 支，釋放 ${pruneRes.freedMb} MB`);
+    }
     const snap = collectAndRecord();
     const alerts = checkAnomalies(snap);
     const cardPath = renderHealthCardPng();
