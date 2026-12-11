@@ -184,6 +184,16 @@ async function runDailyPipeline() {
       } catch (gitErr) {
         console.error('⚠️ 自動部署過程發生異常:', gitErr.message);
       }
+
+      // 3.5 自動同步發布至 Facebook 粉絲專頁（若 .env 已設定 FB_PAGE_ID 與 FB_PAGE_ACCESS_TOKEN）
+      if (social && social.dirPath && process.env.FB_PAGE_ID && process.env.FB_PAGE_ACCESS_TOKEN) {
+        try {
+          const { publishToFacebookPage } = require('./publish_facebook');
+          await publishToFacebookPage({ targetDir: social.dirPath, dryRun: false, force: false, notify: true });
+        } catch (fbErr) {
+          console.error('⚠️ Facebook 粉專自動發布異常:', fbErr.message);
+        }
+      }
     }
 
     let pendingNotes = 0;
