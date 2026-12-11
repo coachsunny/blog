@@ -6,8 +6,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { loadEnv, sendMessage } = require('./telegram_bot');
+const { loadEnv, sendMessage, sendPhoto } = require('./telegram_bot');
 const { analyzeSiteMetrics } = require('./periodic_site_audit');
+const { collectAndRecord, checkAnomalies, renderHealthCardPng } = require('./infra_health_monitor');
 
 loadEnv();
 
@@ -106,6 +107,22 @@ async function sendWeeklyReport() {
 
   console.log(report);
   await sendMessage(report);
+
+  try {
+    const snap = collectAndRecord();
+    const alerts = checkAnomalies(snap);
+    const cardPath = renderHealthCardPng();
+    const cardCaption =
+      `🖥️ *【心茶記 · r3700 與倉庫健康圖卡】*\n` +
+      `• CPU 核心：${snap.cpuTempC ?? '--'}°C ｜ GPU：${snap.gpuTempC ?? '--'}°C\n` +
+      `• 磁碟：${snap.diskUsedPct ?? '--'}%（剩 ${snap.diskAvailGb ?? '--'} GB）｜ RAM：${snap.ramUsedPct ?? '--'}%\n` +
+      `• Git 倉庫：${snap.gitSizeMb ?? '--'} MB ｜ 社群影音包：${snap.socialPostsMb ?? '--'} MB\n` +
+      `• 狀態：${alerts.length === 0 ? '✅ 全部綠燈正常' : '🚨 ' + alerts.join('；')}`;
+    await sendPhoto(cardPath, cardCaption);
+  } catch (infraErr) {
+    console.error('⚠️ 週報健康圖卡渲染發送異常:', infraErr.message);
+  }
+
   console.log('✅ 週報已發送至 Sunny 教練 Telegram！');
 }
 

@@ -194,6 +194,18 @@ async function runDailyPipeline() {
           console.error('⚠️ Facebook 粉專自動發布異常:', fbErr.message);
         }
       }
+
+      // 3.6 基礎設施靜默採樣（僅異常時才主動推播警報）
+      try {
+        const { collectAndRecord, checkAnomalies } = require('./infra_health_monitor');
+        const snap = collectAndRecord();
+        const infraAlerts = checkAnomalies(snap);
+        if (infraAlerts.length > 0) {
+          await sendMessage(`🚨 *【r3700 基礎設施健康警報】*\n${infraAlerts.map(a => `• ${a}`).join('\n')}`);
+        }
+      } catch (infraErr) {
+        console.error('⚠️ 基礎設施健康採樣異常:', infraErr.message);
+      }
     }
 
     let pendingNotes = 0;
