@@ -86,6 +86,31 @@ function recordLearning(lessonText, category = 'auto_reflexion') {
   } catch {}
 }
 
+function loadTrustedSources() {
+  const tsPath = path.join(ROOT_DIR, '_knowledge_base', 'trusted_sources.md');
+  if (!fs.existsSync(tsPath)) {
+    return [
+      '- ICF 國際教練聯盟官方研究：https://coachingfederation.org/research',
+      '- 薩提爾全球網絡：https://satirglobal.org',
+      '- ACBS 接納承諾療法（ACT）：https://contextualscience.org',
+      '- NLP University（Robert Dilts）：https://www.nlpu.com'
+    ].join('\n');
+  }
+  const lines = fs.readFileSync(tsPath, 'utf8').split('\n');
+  const items = [];
+  let currentGroup = '';
+  for (const raw of lines) {
+    const line = raw.trim();
+    const groupMatch = line.match(/^\d+\.\s+\*\*(.+?)\*\*/);
+    if (groupMatch) currentGroup = groupMatch[1];
+    const urlMatch = line.match(/https?:\/\/[^\s)]+/);
+    if (urlMatch && currentGroup) {
+      items.push(`- ${currentGroup}：${urlMatch[0]}`);
+    }
+  }
+  return items.join('\n');
+}
+
 const WORKPLACE_SCENES = [
   '清晨通勤车厢 / 高铁座位或红灯前的驾驶座（独处沉思微光）',
   '深夜书房 / 电脑屏幕微光前（一盏台灯与未关的文档）',
@@ -265,6 +290,7 @@ async function generateChineseDraft({ recentPosts, kbRelated, recentFeedback, op
   const bannedScenesText = (openingClues && openingClues.bannedWords && openingClues.bannedWords.length > 0)
     ? openingClues.bannedWords.join('、')
     : '会议室、林经理、林总监';
+  const trustedSourcesList = loadTrustedSources();
 
   const prompt = `你是《心茶記》(Mind Tea Journal) 的首席 ICF 專業教練主筆。請為創辦人 Sunny 教練撰寫一篇雜誌級深度中文專欄（**目標字數：1,800 到 2,400 個簡體中文字**，嚴禁寫成精簡摘要或大綱）。
 
@@ -274,6 +300,9 @@ ${forcedSlug ? `【指定 Slug】請務必使用 slug: "${forcedSlug}"\n` : ''}
 1. 避開近 30 天已發布的主題（嚴禁重複），並優先從「知識庫精準檢索前文」自然參照 1–2 篇（使用相對路徑 Markdown 連結 \`[文章标题](/post/slug/)\`）：
 ${(kbRelated && kbRelated.length > 0 ? kbRelated : recentPosts.slice(0, 8)).map(p => `- ${p.title}  --> 站內連結: ${p.permalink}${p.goldQuote ? `（前文金句：${p.goldQuote}）` : ''}`).join('\n')}
 （近期已發布清單避重參考：${recentPosts.slice(0, 8).map(p => p.title).join(' / ')}）
+
+   - **E-E-A-T 大師官方權威引用白名單**：請依本篇主題從下列白名單中精選 **1 至 2 個真正相關的官方網址**，在第二步心理機制拆解或第四步結尾自然引用（使用標準 Markdown 連結，並全部以簡體字書寫連結文字，例如 \`[ICF 国际教练联盟官方研究](https://coachingfederation.org/research)\`）。**嚴禁自行編造或修改白名單以外的任何外部網址**：
+${trustedSourcesList}
 
 2. 場景與受眾比例設定（全站總體：職場 80% / 家庭 20%）：
 ${scenarioRule}
