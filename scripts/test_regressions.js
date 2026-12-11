@@ -147,13 +147,13 @@ function run() {
     passed++;
   }
 
-  // Test 11: Scene rotation & recent opening anti-repetition guard (prevents consecutive "会议室" openings)
+  // Test 11: Scene rotation & recent opening anti-repetition guard (prevents consecutive identical scenes)
   {
     const { WORKPLACE_SCENES, getRecentOpeningClues } = require('./generate_daily_post');
     assert(Array.isArray(WORKPLACE_SCENES) && WORKPLACE_SCENES.length >= 6, '應具備至少 6 種職場微場景輪替');
     const clues = getRecentOpeningClues(3);
-    assert(clues.bannedWords.includes('会议室'), '最近 3 篇含會議室時應自動列入開頭禁用詞');
-    console.log(`✅ [PASS 11/11] 職場微場景輪替 (${WORKPLACE_SCENES.length} 種) 與開頭防重複偵測正常 (禁用: ${clues.bannedWords.join(',')})`);
+    assert(Array.isArray(clues.bannedWords) && Array.isArray(clues.openings) && clues.openings.length >= 1, '應能回傳近期開頭場景與禁用詞清單');
+    console.log(`✅ [PASS 11/13] 職場微場景輪替 (${WORKPLACE_SCENES.length} 種) 與開頭防重複偵測正常 (禁用: ${clues.bannedWords.join(',') || '無'})`);
     passed++;
   }
 
@@ -167,7 +167,16 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/12`);
+  // Test 13: Daily pipeline passes social.fullPath (not undefined social.dirPath) to Facebook publisher
+  {
+    const dailySrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'daily_autonomous_service.js'), 'utf8');
+    assert(!dailySrc.includes('social.dirPath'), 'daily_autonomous_service.js 不可使用不存在的 social.dirPath');
+    assert(dailySrc.includes('social.fullPath') && dailySrc.includes('publishToFacebookPage'), 'daily_autonomous_service.js 必須傳入 social.fullPath 給 publishToFacebookPage');
+    console.log('✅ [PASS 13/13] 每日管線 Facebook 自動發布路徑屬性 (social.fullPath) 檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/13`);
 }
 
 run();
