@@ -195,6 +195,16 @@ async function runDailyPipeline() {
         }
       }
 
+      // 3.5b 自動同步發布至 Threads（若 .env 已設定 THREADS_USER_ID 與 THREADS_ACCESS_TOKEN）
+      if (social && social.fullPath && process.env.THREADS_USER_ID && process.env.THREADS_ACCESS_TOKEN) {
+        try {
+          const { publishToThreads } = require('./publish_threads');
+          await publishToThreads({ targetDir: social.fullPath, dryRun: false, force: false, notify: true });
+        } catch (thErr) {
+          console.error('⚠️ Threads 自動發布異常:', thErr.message);
+        }
+      }
+
       // 3.6 基礎設施靜默採樣（僅異常時才主動推播警報）
       try {
         const { collectAndRecord, checkAnomalies } = require('./infra_health_monitor');

@@ -150,6 +150,15 @@ async function sendWeeklyReport() {
     console.error('⚠️ 週報健康圖卡渲染發送異常:', infraErr.message);
   }
 
+  try {
+    if (process.env.THREADS_ACCESS_TOKEN) {
+      const { refreshThreadsToken } = require('./publish_threads');
+      await refreshThreadsToken();
+    }
+  } catch (thRefErr) {
+    console.error('⚠️ Threads 權杖週期續期異常:', thRefErr.message);
+  }
+
   console.log('✅ 週報已發送至 Sunny 教練 Telegram！');
 }
 

@@ -176,7 +176,21 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/13`);
+  // Test 14: Threads auto-publishing wiring and domain/length validation
+  {
+    const dailySrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'daily_autonomous_service.js'), 'utf8');
+    assert(dailySrc.includes('publishToThreads') && dailySrc.includes('social.fullPath'), 'daily_autonomous_service.js 必須接入 publishToThreads');
+    const { validateAndFitThreadsText } = require('./publish_threads');
+    const ok = validateAndFitThreadsText('心茶記測試串文 https://blog.portal-coachsunny.com/post/test/?utm_source=threads');
+    assert(ok.includes('blog.portal-coachsunny.com'), '合法網域應通過驗證');
+    let blocked = false;
+    try { validateAndFitThreadsText('錯誤網域 https://coachsunny.com/test 測試串文內容'); } catch { blocked = true; }
+    assert(blocked, '禁用網域 coachsunny.com 應被阻斷');
+    console.log('✅ [PASS 14/14] Threads 自動發布接入與網域防呆驗證通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/14`);
 }
 
 run();
