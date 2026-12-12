@@ -178,8 +178,11 @@ async function runDailyPipeline() {
           } catch (ffErr) {
             fs.copyFileSync(social.coverPath, saPath);
           }
+          try {
+            execSync(`git add -f "social_assets/${post.slug}.jpg"`, { cwd: ROOT_DIR });
+          } catch (addErr) {}
         }
-        execSync('git add _posts/*.md _knowledge_base/kb_index.json QA_REPORT_LATEST.md social_assets/*.jpg', { cwd: ROOT_DIR });
+        execSync('git add _posts/*.md _knowledge_base/kb_index.json QA_REPORT_LATEST.md', { cwd: ROOT_DIR });
         const status = execSync('git status --porcelain -- _posts QA_REPORT_LATEST.md _knowledge_base social_assets', { cwd: ROOT_DIR }).toString().trim();
         if (status) {
           execSync(`git commit -m "publish(${todayStr}): ${post.slug}"`, { cwd: ROOT_DIR });
