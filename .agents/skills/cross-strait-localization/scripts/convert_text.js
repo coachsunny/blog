@@ -44,6 +44,13 @@ const combinedS2TwPhrases = {
 };
 const replaceS2TwPhrases = buildPhraseReplacer(combinedS2TwPhrases);
 
+// Post-character-conversion Taiwan standard fixes (prevents overlapping phrase matches like 行复 swallowing 复盘)
+const postS2TwFixes = buildPhraseReplacer({
+  ...customMapping.sc_to_tc_terms,
+  '復盤': '覆盤',
+  '倒黴': '倒楣'
+});
+
 // Compile combined phrases for tw2s
 const combinedTw2SPhrases = {
   ...customMapping.tc_to_sc_terms
@@ -68,6 +75,7 @@ function s2tw(text) {
     }
   }
   out = charArray.join('');
+  out = postS2TwFixes(out);
 
   // 3. Punctuation conversion (Mainland quotes to Taiwan quotes)
   out = out

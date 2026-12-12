@@ -190,7 +190,16 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/14`);
+  // Test 15: s2tw post-conversion Taiwan standard fix (prevents 行复 overlapping match from breaking 复盘 -> 覆盤)
+  {
+    const { s2tw } = require('../.agents/skills/cross-strait-localization/scripts/convert_text');
+    assert.strictEqual(s2tw('三行复盘'), '三行覆盤', '三行复盘 必須正確轉譯為 三行覆盤');
+    assert.strictEqual(s2tw('复盘'), '覆盤', '复盘 必須正確轉譯為 覆盤');
+    console.log('✅ [PASS 15/15] 簡轉繁詞組重疊防護 (三行复盘 -> 三行覆盤) 檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/15`);
 }
 
 run();
