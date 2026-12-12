@@ -136,23 +136,47 @@ async function publishToThreads({ targetDir, dryRun, force, notify }) {
   }
   const text = validateAndFitThreadsText(fs.readFileSync(threadsTextPath, 'utf8'));
 
+  // 檢查是否有公開的茶禪封面圖片 URL 可供 IMAGE 串文使用
+  let imageUrl = null;
+  const slugMatch = text.match(/https:\/\/blog\.portal-coachsunny\.com\/post\/([^/?#\s]+)\/?/i);
+  if (slugMatch) {
+    const slug = slugMatch[1];
+    const candidateUrl = `https://blog.portal-coachsunny.com/social_assets/${slug}.jpg`;
+    const localCover = path.join(ROOT_DIR, 'social_assets', `${slug}.jpg`);
+    const maxAttempts = fs.existsSync(localCover) ? 4 : 1;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const headResp = await fetch(candidateUrl, { method: 'HEAD' });
+        if (headResp.ok) {
+          imageUrl = candidateUrl;
+          break;
+        }
+      } catch (e) {}
+      if (!dryRun && attempt < maxAttempts) {
+        console.log(`⏳ 等待 GitHub Pages 封面生效 (${attempt}/${maxAttempts})...`);
+        await new Promise(r => setTimeout(r, 12000));
+      }
+    }
+  }
+
   console.log(`🧵 準備發布至 Threads (User ID: ${userId})`);
   console.log(`📁 來源目錄: ${path.basename(targetDir)}`);
+  console.log(`🖼️  串文模式: ${imageUrl ? `IMAGE (${imageUrl})` : 'TEXT 純文字'}`);
   console.log(`📝 串文字數: ${text.length} / ${MAX_THREADS_CHARS} 字`);
 
   if (dryRun) {
     console.log('\n--- [DRY-RUN 預覽] ---');
     console.log(text);
     console.log('--- [DRY-RUN 驗證通過，未實際發送] ---');
-    return { dryRun: true };
+    return { dryRun: true, imageUrl };
   }
 
   // Step 1: 建立串文容器
-  const createParams = new URLSearchParams({
-    media_type: 'TEXT',
-    text,
-    access_token: token
-  });
+  const createParams = new URLSearchParams(
+    imageUrl
+      ? { media_type: 'IMAGE', image_url: imageUrl, text, access_token: token }
+      : { media_type: 'TEXT', text, access_token: token }
+  );
   const createResp = await fetch(`https://graph.threads.net/${GRAPH_VERSION}/${userId}/threads`, {
     method: 'POST',
     body: createParams

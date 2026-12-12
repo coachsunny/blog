@@ -168,8 +168,19 @@ async function runDailyPipeline() {
     console.log('\n[3/4] 執行文章自主上線部署並向 Sunny 教練通報...');
     if (!isDryRun) {
       try {
-        execSync('git add _posts/*.md _knowledge_base/kb_index.json QA_REPORT_LATEST.md', { cwd: ROOT_DIR });
-        const status = execSync('git status --porcelain -- _posts QA_REPORT_LATEST.md _knowledge_base', { cwd: ROOT_DIR }).toString().trim();
+        // 壓縮並納入輕量版封面至 social_assets/，供全站 og:image 與 Threads 帶圖發文使用
+        if (social && social.coverPath && fs.existsSync(social.coverPath)) {
+          const saDir = path.join(ROOT_DIR, 'social_assets');
+          if (!fs.existsSync(saDir)) fs.mkdirSync(saDir, { recursive: true });
+          const saPath = path.join(saDir, `${post.slug}.jpg`);
+          try {
+            execSync(`ffmpeg -y -i "${social.coverPath}" -vf "scale='min(1200,iw)':-2" -q:v 6 "${saPath}" -loglevel error`, { cwd: ROOT_DIR });
+          } catch (ffErr) {
+            fs.copyFileSync(social.coverPath, saPath);
+          }
+        }
+        execSync('git add _posts/*.md _knowledge_base/kb_index.json QA_REPORT_LATEST.md social_assets/*.jpg', { cwd: ROOT_DIR });
+        const status = execSync('git status --porcelain -- _posts QA_REPORT_LATEST.md _knowledge_base social_assets', { cwd: ROOT_DIR }).toString().trim();
         if (status) {
           execSync(`git commit -m "publish(${todayStr}): ${post.slug}"`, { cwd: ROOT_DIR });
         }

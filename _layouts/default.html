@@ -84,6 +84,20 @@
     {% if en_target %}<link rel="alternate" hreflang="en" href="{{ en_target.url | absolute_url }}" />{% endif %}
   {% endif %}
   {% seo %}
+  {% unless page.image %}
+    {% assign cover_slug = page.slug | default: '' | remove: '-en' %}
+    {% assign cover_candidate = '/social_assets/' | append: cover_slug | append: '.jpg' %}
+    {% assign og_image_url = 'https://blog.portal-coachsunny.com/assets/default_scenes/scene_2.jpg' %}
+    {% for sf in site.static_files %}
+      {% if sf.path == cover_candidate %}
+        {% assign og_image_url = cover_candidate | absolute_url %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    <meta property="og:image" content="{{ og_image_url }}" />
+    <meta name="twitter:image" content="{{ og_image_url }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+  {% endunless %}
   {% feed_meta %}
   <!-- 全站品牌与作者实体消歧义结构化数据（SEO & GSO / AI Overviews 强化） -->
   <script type="application/ld+json">
