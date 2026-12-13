@@ -1,7 +1,81 @@
 {
-  "updatedAt": "2026-12-11T15:02:22.437Z",
-  "totalPosts": 81,
+  "updatedAt": "2026-12-13T23:40:06.868Z",
+  "totalPosts": 84,
   "entries": [
+    {
+      "file": "2026-12-14-post-argument-self-awareness-stop-self-blame.md",
+      "slug": "post-argument-self-awareness-stop-self-blame",
+      "date": "2026-12-14",
+      "permalink": "/post/post-argument-self-awareness-stop-self-blame/",
+      "title": "在亲密关系里“又没忍住”？善用事后觉察，停止自我苛责",
+      "description": "在伴侣与亲子互动中，要求自己每一刻都完美觉察，反而制造巨大压力。本文从深夜书房的一次情绪碰撞谈起，拆解“事后觉察”如何打破无意识循环，用自我接纳为下一次转弯腾出空间，并附上教练觉察提问与茶席微步实验。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "事后觉察",
+        "自我接纳",
+        "情绪触发点",
+        "亲密关系沟通",
+        "ICF专业教练",
+        "心茶记"
+      ],
+      "headings": [
+        "一、把“时刻觉察”当KPI，反而让人想放弃练习",
+        "二、觉察的空间，藏在“不急着定罪”的那几秒里"
+      ],
+      "goldQuote": "你不必在当下拦住每一次惯性，只要在事后认出它一次，无意识的循环就已经开始松动——觉察不是完美的表演，而是愿意回头的那一眼。"
+    },
+    {
+      "file": "2026-12-13-the-slowdown-is-the-skill-learning-curve-of-communication.md",
+      "slug": "the-slowdown-is-the-skill-learning-curve-of-communication",
+      "date": "2026-12-13",
+      "permalink": "/post/the-slowdown-is-the-skill-learning-curve-of-communication/",
+      "title": "换了新沟通方式却变得卡顿变慢？这是像“学开车”一样的内化过渡期",
+      "description": "许多主管尝试教练式沟通后，反而觉得说话变慢、不自然，甚至怀疑自己不适合。本文从身心觉受切入，拆解“刻意停顿”背后的内化过渡期，说明笨拙正是高品质回应正在取代旧习惯的证据，并附上觉察提问与三步茶席微行动，陪你走过学开车般的熟练期。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "沟通内化",
+        "教练式领导",
+        "刻意停顿",
+        "ICF专业教练",
+        "心茶记"
+      ],
+      "headings": [
+        "一、变慢的不是能力，是大脑正在重写路径",
+        "二、把“慢”看成熟练期，期待就会松动"
+      ],
+      "goldQuote": "初期的笨拙不是退步的证据，而是高品质的回应，正在你身上学着落地。"
+    },
+    {
+      "file": "2026-12-12-three-way-reframing-break-single-conclusion-deadlock.md",
+      "slug": "three-way-reframing-break-single-conclusion-deadlock",
+      "date": "2026-12-12",
+      "permalink": "/post/three-way-reframing-break-single-conclusion-deadlock/",
+      "title": "被单一结论卡死时怎么破题？用“向上、向下、横向”三种归类打开对话维度",
+      "description": "团队各执一词，往往不是谁对谁错，而是所有人在同一个层级上争论。本文从公园跑道上的一场自我对话出发，拆解“向上、向下、横向”三种归类如何打开对话维度，附教练觉察提问与今日茶席微步实验，帮你在僵局里看见原本没注意到的切入点。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "沟通破局",
+        "语言归类",
+        "会议僵局",
+        "教练提问",
+        "ICF专业教练",
+        "心茶记"
+      ],
+      "headings": [
+        "一、为什么同一个层级上的争论，注定走不出来",
+        "二、把“向上、向下、横向”放回茶席"
+      ],
+      "goldQuote": "卡住你的从来不是那个结论，而是你只肯站在它的同一层看它。"
+    },
     {
       "file": "2026-12-11-why-old-beliefs-need-a-museum-of-beliefs.md",
       "slug": "why-old-beliefs-need-a-museum-of-beliefs",
