@@ -164,3 +164,4 @@
 1. **分層寫入學習庫**：寫作／語氣／受眾經驗寫入 `_drafts/coach_feedback.jsonl`；工程／維運失誤寫入 `_drafts/engineering_learnings.jsonl`。
 2. **補上自動化防呆**：在 `scripts/test_regressions.js` 或 `lint_social_posts.js` 新增對應斷言，並實跑確認全數通過。
 3. **跨對話持久化**：若涉及工作流程規則變更，同步更新 `AGENTS.md`。
+4. **Telegram ✕ Antigravity 雙向記憶對齊（統一收件匣）**：每次開始處理任務、每日 `08:05` 巡檢或 `21:00` 學習結算前，應檢查 `_drafts/unified_inbox.jsonl`（可用 `node scripts/unified_inbox.js --sync` 拉取未讀 Telegram 回覆），將教練在 Telegram 留下的指示接手執行並依性質路由沉澱至四層記憶（L1 `AGENTS.md`、L2 `coach_feedback.jsonl` / `coach_notes_queue.jsonl` / `engineering_learnings.jsonl`、L3 營運狀態）。

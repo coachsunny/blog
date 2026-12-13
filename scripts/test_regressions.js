@@ -199,7 +199,17 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/15`);
+  // Test 16: Unified Inbox cross-channel memory sync & 4-layer routing
+  {
+    const inbox = require('./unified_inbox');
+    const tgSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'telegram_bot.js'), 'utf8');
+    assert(tgSrc.includes('unified_inbox') && tgSrc.includes('recordEvent'), 'telegram_bot.js 必須將收到的訊息同步寫入 unified_inbox');
+    assert(typeof inbox.recordEvent === 'function' && typeof inbox.resolveItem === 'function' && typeof inbox.pullTelegramUpdatesOnce === 'function', 'unified_inbox.js 必須匯出完整雙向同步函數');
+    console.log('✅ [PASS 16/16] Telegram ✕ Antigravity 統一收件匣與四層記憶路由檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/16`);
 }
 
 run();

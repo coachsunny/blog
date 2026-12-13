@@ -444,6 +444,21 @@ async function startListeningForApproval(onApprove) {
               }) + '\n';
               fs.appendFileSync(feedbackLogPath, logEntry, 'utf8');
 
+              // 同步寫入跨通道統一收件匣 (unified_inbox.jsonl)
+              try {
+                const { recordEvent } = require('./unified_inbox');
+                const isNote = /^(?:\/note|靈感[：:]|灵感[：:]|心得[：:])/i.test(userText);
+                recordEvent({
+                  id: `tg_${update.update_id}`,
+                  channel: 'telegram',
+                  direction: 'inbound',
+                  text: userText,
+                  routedLayer: isNote ? 'L2_QUEUE' : 'PENDING',
+                  status: isNote ? 'handled' : 'pending',
+                  resolution: isNote ? 'auto_queued_to_coach_notes' : ''
+                });
+              } catch (uErr) {}
+
               // 即時發送「正在輸入...」動作，手機畫面上方立即顯示，確保零等待焦慮
               await sendChatAction('typing');
               const typingTimer = setInterval(() => { sendChatAction('typing'); }, 4000);
