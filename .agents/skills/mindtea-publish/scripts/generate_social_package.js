@@ -278,16 +278,17 @@ ${leadParagraphTc}
 `;
   fs.writeFileSync(path.join(targetDir, '02_LinkedIn.txt'), liContent, 'utf8');
 
-  // 5. 03_Threads.txt (Punchy short hook + curiosity gap, Traditional Chinese)
-  const threadsContent = `「${titleTc.split(/[:：]/)[0]}」
+  // 5. 03_Threads.txt (Punchy quote + sharp coaching question + curiosity gap, no story spoiler, Traditional Chinese)
+  const shortTitleTc = titleTc.split(/[:：？?]/)[0].trim();
+  const threadsHook = endingQuoteTc ? endingQuoteTc : `「${shortTitleTc}」`;
+  const threadsQuestion = questionMatchTc
+    ? `☕ 留給你一個今天的思考題：\n「${questionMatchTc}」`
+    : `有時候，真正卡住我們的不是事情本身，而是沒被看見的底層慣性。`;
+  const threadsContent = `${threadsHook}
 .
-${leadParagraphTc.slice(0, 110)}...
+${threadsQuestion}
 .
-有時候，真正消耗你的不是工作量，
-而是沒被察覺的那個內在預設。
-.
-我把背後的心理機制拆解與 3 個自我提問整理好了，
-泡杯茶，花三分鐘讀完這篇👇
+我在《${shortTitleTc}》把背後的心理機制與真實對話拆解整理好了👇
 .
 📖 完整長文：${withUtm(permalink, 'threads', 'social')}
 `;

@@ -42,7 +42,7 @@ function analyzeSiteMetrics() {
 
     if (!/^description:/m.test(fm)) missingDescription++;
     if (/\/post\/[a-z0-9-]+\/?/i.test(body)) withInternalLinks++;
-    if (/chat\.portal-coachsunny\.com/i.test(body)) withChatToolLink++;
+    if (/chat\.portal-coachsunny\.com|\/quiz\//i.test(body)) withChatToolLink++;
 
     const tagMatch = fm.match(/^tags:\s*\[([^\]]+)\]/m);
     if (tagMatch) {
