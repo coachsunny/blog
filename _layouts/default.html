@@ -362,7 +362,8 @@
         result = result
           .replace(/倒黴/g, '倒楣')
           .replace(/復盤/g, '覆盤')
-          .replace(/毫發/g, '毫髮');
+          .replace(/毫發/g, '毫髮')
+          .replace(/隻([是有要能剩需好會見因管怕得]|不過)/g, '只$1');
         return result;
       };
 

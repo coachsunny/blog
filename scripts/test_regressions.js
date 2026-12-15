@@ -209,7 +209,18 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/16`);
+  // Test 17: Prevent OpenCC / s2tw from turning 还是只是 / 只是 into 隻是 (both backend & frontend)
+  {
+    const { s2tw } = require('../.agents/skills/cross-strait-localization/scripts/convert_text');
+    assert.strictEqual(s2tw('还是只是'), '還是只是', '还是只是 必須正確轉譯為 還是只是');
+    assert.strictEqual(s2tw('只是在“尝试”'), '只是在「嘗試」', '只是在嘗試不可誤轉為 隻是');
+    const defHtml = fs.readFileSync(path.join(ROOT_DIR, '_layouts', 'default.html'), 'utf8');
+    assert(defHtml.includes("replace(/隻("), 'default.html 前端繁簡轉換必須包含 隻->只 防呆');
+    console.log('✅ [PASS 17/17] 簡轉繁「隻是 -> 只是」前後端雙重防呆檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/17`);
 }
 
 run();

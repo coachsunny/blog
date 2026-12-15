@@ -75,7 +75,8 @@ function s2tw(text) {
     }
   }
   out = charArray.join('');
-  out = postS2TwFixes(out);
+  out = postS2TwFixes(out)
+    .replace(/隻([是有要能剩需好會見因管怕得]|不過)/g, '只$1');
 
   // 3. Punctuation conversion (Mainland quotes to Taiwan quotes)
   out = out
