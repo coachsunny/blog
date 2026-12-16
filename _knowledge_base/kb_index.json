@@ -1,7 +1,32 @@
 {
-  "updatedAt": "2026-12-15T23:40:18.111Z",
-  "totalPosts": 86,
+  "updatedAt": "2026-12-16T23:41:05.054Z",
+  "totalPosts": 87,
   "entries": [
+    {
+      "file": "2026-12-17-the-hidden-commitment-behind-procrastination.md",
+      "slug": "the-hidden-commitment-behind-procrastination",
+      "date": "2026-12-17",
+      "permalink": "/post/the-hidden-commitment-behind-procrastination/",
+      "title": "周六躺在沙发上看电视：看懂拖延背后的“无意识真实承诺”",
+      "description": "明明周一要交报告，周六却躺在沙发上看电视。拖延不是没有承诺，而是潜意识正忠实守护着另一个你没说出口的承诺。本文从教练实战拆解“无意识真实承诺”的心理机制，带你诚实看见行为背后的信念与童年记忆，把受挫处境的选择权拿回自己手中。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "拖延",
+        "无意识承诺",
+        "核心信念",
+        "自我觉察",
+        "ICF专业教练",
+        "心茶记"
+      ],
+      "headings": [
+        "一、拖延不是“没承诺”，而是“承诺给了别的东西”",
+        "二、把“我做不到”翻译成“我在保护什么”"
+      ],
+      "goldQuote": "拖延不是没有承诺，而是你把承诺，悄悄签给了另一个自己——看见它，你才有机会重新签字。"
+    },
     {
       "file": "2026-12-16-say-yes-to-everything-scarcity-mindset.md",
       "slug": "say-yes-to-everything-scarcity-mindset",
