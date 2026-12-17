@@ -1,7 +1,31 @@
 {
-  "updatedAt": "2026-12-16T23:41:05.054Z",
-  "totalPosts": 87,
+  "updatedAt": "2026-12-17T23:41:46.184Z",
+  "totalPosts": 88,
   "entries": [
+    {
+      "file": "2026-12-18-asking-permission-before-assuming-cross-background-trust.md",
+      "slug": "asking-permission-before-assuming-cross-background-trust",
+      "date": "2026-12-18",
+      "permalink": "/post/asking-permission-before-assuming-cross-background-trust/",
+      "title": "怕问出口显不专业？跨背景协作里，“真诚澄清称呼与忌讳”的破冰力",
+      "description": "跨背景协作时，许多人怕主动询问对方的称呼偏好与忌讳会显得不专业，于是选择猜测。本文从教练视角拆解这种“假装懂”的心理代价，说明真诚澄清如何比自以为是的体贴更快建立互信，并附上可立即实践的茶席微步实验与觉察提问。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "跨文化协作",
+        "真诚澄清",
+        "职场沟通",
+        "ICF专业教练",
+        "心茶记"
+      ],
+      "headings": [
+        "一、不敢问的背后：把“不确定”误读成“不专业”",
+        "二、把问题交还给对方：觉察空间与有力提问"
+      ],
+      "goldQuote": "真正的专业，不是什么都懂，而是愿意在不确定处，真诚地问一句；那一问，往往比十次猜测更快抵达信任。"
+    },
     {
       "file": "2026-12-17-the-hidden-commitment-behind-procrastination.md",
       "slug": "the-hidden-commitment-behind-procrastination",
