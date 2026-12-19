@@ -69,14 +69,35 @@ function findEdgeTTS() {
  * 依作者 Sunny 性別規範：嚴格限定使用男性沉穩教練音 (zh-TW-YunJheNeural)
  * 參數：語速 -15% 留白節奏、音調 -5Hz 沉穩安定
  */
-function synthesizeVoice(text, outAudioPath) {
+function synthesizeVoice(text, outAudioPath, leadInSec = 0) {
   const pyScript = path.join(__dirname, 'synthesize_voice.py');
+  const geminiScript = path.join(__dirname, 'gemini_tts.js');
   const vttPath = outAudioPath.replace(/\.[^.]+$/, '.vtt');
   const tmpTextFile = outAudioPath.replace(/\.[^.]+$/, '.text.tmp');
 
   const textForTts = tw2s(text);
   const utf8Env = { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' };
-  // Priority: Use synthesize_voice.py which supports dual-voice fallback (zh-TW-YunJheNeural -> zh-CN-YunyangNeural)
+
+  // 1. Primary: Gemini 3.8 Flash TTS (Charon) - 電台質感沉穩男聲
+  if (fs.existsSync(geminiScript)) {
+    console.log('🎤 使用 Gemini 3.8 電台磁性男聲合成語音 (Charon)...');
+    fs.writeFileSync(tmpTextFile, textForTts, 'utf8');
+    try {
+      const cmd = `node "${geminiScript}" "${tmpTextFile}" "${outAudioPath}" "${vttPath}" --lead-in ${leadInSec}`;
+      execSync(cmd, { stdio: 'inherit', env: utf8Env, timeout: 90000 });
+      if (fs.existsSync(outAudioPath) && fs.statSync(outAudioPath).size > 1000) {
+        return;
+      }
+    } catch (err) {
+      console.warn('⚠️ Gemini TTS 失敗，自動降級為 Edge Neural 男聲...', err.message);
+    } finally {
+      if (fs.existsSync(tmpTextFile)) {
+        fs.unlinkSync(tmpTextFile);
+      }
+    }
+  }
+
+  // 2. Fallback: synthesize_voice.py (zh-TW-YunJheNeural -> zh-CN-YunyangNeural)
   if (fs.existsSync(pyScript)) {
     console.log('🎤 使用微軟自然神經教練男聲合成語音 (zh-TW-YunJheNeural / zh-CN-YunyangNeural)...');
     fs.writeFileSync(tmpTextFile, textForTts, 'utf8');
@@ -256,10 +277,20 @@ function renderShortVideo(targetFolder, options = {}) {
     throw new Error(`找不到封面圖片: ${coverPath}`);
   }
 
+  const repoRoot = findRepoRoot(__dirname);
+  const bgmCandidate = path.join(repoRoot, 'assets', 'bgm', 'warm_piano.mp3').replace(/\\/g, '/');
+  const hasBgm = fs.existsSync(bgmCandidate);
+  const leadInSec = hasBgm ? 0.8 : 0;
+
+  if (options.force) {
+    if (fs.existsSync(voicePath)) fs.unlinkSync(voicePath);
+    if (fs.existsSync(assPath)) fs.unlinkSync(assPath);
+  }
+
   // 1. Synthesize voice if not exists
   if (!fs.existsSync(voicePath)) {
     const fallbackWav = path.join(folder, 'voiceover.wav').replace(/\\/g, '/');
-    if (fs.existsSync(fallbackWav)) {
+    if (fs.existsSync(fallbackWav) && !options.force) {
       voicePath = fallbackWav;
     } else {
       console.log('🎤 正在生成 AI 自然神經語音旁白...');
@@ -285,7 +316,7 @@ function renderShortVideo(targetFolder, options = {}) {
         if (!text.endsWith('。')) text += '。';
         text += '这里是心茶记，在评论区留下你的感受，我们一起慢慢看见。';
       }
-      synthesizeVoice(text, voicePath);
+      synthesizeVoice(text, voicePath, leadInSec);
     }
   }
 
@@ -365,10 +396,11 @@ function renderShortVideo(targetFolder, options = {}) {
     }
     console.log(`⏱️ 旁白實際時長: ${dur.toFixed(2)} 秒，5 組分鏡將精準平均分配時間。`);
 
+    const totalDur = hasBgm ? (dur + 2.2) : dur;
     const transDur = 1.0; // 1.0s smooth crossfade transition
     const extraTime = (sceneFiles.length - 1) * transDur;
-    const clipDur = (dur + extraTime) / sceneFiles.length;
-    const totalLoopTime = Math.ceil(dur + 10);
+    const clipDur = (totalDur + extraTime) / sceneFiles.length;
+    const totalLoopTime = Math.ceil(totalDur + 10);
     const step = clipDur - transDur;
 
     let inputArgs = '';
@@ -388,9 +420,23 @@ function renderShortVideo(targetFolder, options = {}) {
       lastStream = outStream;
     }
 
-    const filterComplex = `${filterPipes}[vfade]eq=contrast=1.04:brightness=0.01,subtitles=${assFileName}[v]`;
     const encPreset = process.platform === 'win32' ? '-preset fast' : '-preset veryfast -threads 2';
-    cmd = `"${ffmpeg}" -y ${inputArgs}-i "${voiceFileName}" -filter_complex "${filterComplex}" -map "[v]" -map ${sceneFiles.length}:a -c:v libx264 ${encPreset} -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -t ${dur} "${outVideoFileName}"`;
+    if (hasBgm) {
+      const voIdx = sceneFiles.length;
+      const bgmIdx = sceneFiles.length + 1;
+      const audioPipes = [
+        `[${voIdx}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay=800|800,apad=pad_dur=1.4,loudnorm=I=-16:TP=-1.5:LRA=11[vo]`,
+        `[${bgmIdx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.22,afade=t=in:st=0:d=1.0,afade=t=out:st=${Math.max(0.5, totalDur - 2.0).toFixed(2)}:d=2.0[bgm_raw]`,
+        `[vo]asplit=2[vo_main][vo_sc]`,
+        `[bgm_raw][vo_sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=400[bgm_ducked]`,
+        `[vo_main][bgm_ducked]amix=inputs=2:duration=longest:dropout_transition=2:normalize=0[aout]`
+      ].join(';');
+      const filterComplex = `${filterPipes}[vfade]eq=contrast=1.04:brightness=0.01,subtitles=${assFileName}[v];${audioPipes}`;
+      cmd = `"${ffmpeg}" -y ${inputArgs}-i "${voiceFileName}" -stream_loop -1 -i "${bgmCandidate}" -filter_complex "${filterComplex}" -map "[v]" -map "[aout]" -c:v libx264 ${encPreset} -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -t ${totalDur.toFixed(2)} "${outVideoFileName}"`;
+    } else {
+      const filterComplex = `${filterPipes}[vfade]eq=contrast=1.04:brightness=0.01,subtitles=${assFileName}[v]`;
+      cmd = `"${ffmpeg}" -y ${inputArgs}-i "${voiceFileName}" -filter_complex "${filterComplex}" -map "[v]" -map ${sceneFiles.length}:a -c:v libx264 ${encPreset} -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -t ${dur} "${outVideoFileName}"`;
+    }
   } else {
     // Single image fallback
     const encPreset = process.platform === 'win32' ? '-preset fast' : '-preset veryfast -threads 2';
@@ -413,10 +459,11 @@ function renderShortVideo(targetFolder, options = {}) {
 if (require.main === module) {
   const args = process.argv.slice(2);
   const isXhs = args.includes('--xhs');
+  const isForce = args.includes('--force');
   const positional = args.filter(a => !a.startsWith('--'));
   const target = positional[0] || 'd:/blog/social_posts/2026-10-24_溝通因子整合篇';
   try {
-    renderShortVideo(target, { xhs: isXhs });
+    renderShortVideo(target, { xhs: isXhs, force: isForce });
   } catch (err) {
     console.error('❌ 渲染失敗:', err.message);
     process.exit(1);
