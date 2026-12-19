@@ -229,6 +229,16 @@ async function runDailyPipeline() {
         }
       }
 
+      // 3.5d 自動同步發布至 LinkedIn（若 .env 已設定 LINKEDIN_ACCESS_TOKEN 與 LINKEDIN_PERSON_URN）
+      if (social && social.fullPath && process.env.LINKEDIN_ACCESS_TOKEN && process.env.LINKEDIN_PERSON_URN) {
+        try {
+          const { publishToLinkedIn } = require('./publish_linkedin');
+          await publishToLinkedIn({ targetDir: social.fullPath, dryRun: false, force: false, notify: true });
+        } catch (liErr) {
+          console.error('⚠️ LinkedIn 自動發布異常:', liErr.message);
+        }
+      }
+
       // 3.6 基礎設施靜默採樣（僅異常時才主動推播警報）
       try {
         const { collectAndRecord, checkAnomalies } = require('./infra_health_monitor');
