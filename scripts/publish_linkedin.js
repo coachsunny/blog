@@ -17,6 +17,7 @@ const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
 const tg = require('./telegram_bot');
+const { splitMainPostAndFirstComment } = require('./social_comment_helper');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SOCIAL_DIR = path.join(ROOT_DIR, 'social_posts');
@@ -253,7 +254,8 @@ async function publishToLinkedIn({ targetDir: explicitDir = null, dryRun = false
 
   const textPath = path.join(targetDir, '02_LinkedIn.txt');
   if (!fs.existsSync(textPath)) throw new Error(`找不到 ${textPath}`);
-  const text = validateText(fs.readFileSync(textPath, 'utf8'));
+  const rawText = validateText(fs.readFileSync(textPath, 'utf8'));
+  const { mainText: text, commentText } = splitMainPostAndFirstComment(rawText);
   const coverPath = path.join(targetDir, 'cover.jpg');
   const hasCover = fs.existsSync(coverPath);
 
@@ -312,6 +314,31 @@ async function publishToLinkedIn({ targetDir: explicitDir = null, dryRun = false
   }
 
   const postUrl = postId ? `https://www.linkedin.com/feed/update/${postId}/` : 'https://www.linkedin.com/feed/';
+
+  if (commentText && postId) {
+    try {
+      const cResp = await fetch(`https://api.linkedin.com/v2/socialActions/${encodeURIComponent(postId)}/comments`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+          'X-Restli-Protocol-Version': '2.0.0'
+        },
+        body: JSON.stringify({
+          actor: personUrn,
+          message: { text: commentText }
+        })
+      });
+      if (cResp.ok) {
+        console.log('💬 LinkedIn 第一則留言已自動附帶文章連結');
+      } else {
+        console.warn(`⚠️ LinkedIn 第一則留言未送出 (${cResp.status}): ${await cResp.text()}`);
+      }
+    } catch (cErr) {
+      console.warn(`⚠️ LinkedIn 第一則留言異常: ${cErr.message}`);
+    }
+  }
+
   const receipt = {
     id: postId,
     url: postUrl,

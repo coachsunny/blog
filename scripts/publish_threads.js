@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const tg = require('./telegram_bot');
+const { splitMainPostAndFirstComment } = require('./social_comment_helper');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SOCIAL_DIR = path.join(ROOT_DIR, 'social_posts');
@@ -134,11 +135,14 @@ async function publishToThreads({ targetDir, dryRun, force, notify }) {
   if (!fs.existsSync(threadsTextPath)) {
     throw new Error(`找不到 Threads 文案: ${threadsTextPath}`);
   }
-  const text = validateAndFitThreadsText(fs.readFileSync(threadsTextPath, 'utf8'));
+  const rawThreadsText = fs.readFileSync(threadsTextPath, 'utf8');
+  validateAndFitThreadsText(rawThreadsText);
+  const { mainText: mainRaw, commentText } = splitMainPostAndFirstComment(rawThreadsText);
+  const text = validateAndFitThreadsText(mainRaw);
 
   // 檢查是否有公開的茶禪封面圖片 URL 可供 IMAGE 串文使用
   let imageUrl = null;
-  const slugMatch = text.match(/https:\/\/blog\.portal-coachsunny\.com\/post\/([^/?#\s]+)\/?/i);
+  const slugMatch = rawThreadsText.match(/https:\/\/blog\.portal-coachsunny\.com\/post\/([^/?#\s]+)\/?/i);
   if (slugMatch) {
     const slug = slugMatch[1];
     const candidateUrl = `https://blog.portal-coachsunny.com/social_assets/${slug}.jpg`;
@@ -202,7 +206,35 @@ async function publishToThreads({ targetDir, dryRun, force, notify }) {
     throw new Error(`Threads 發布失敗 (${pubResp.status}): ${JSON.stringify(pubJson)}`);
   }
 
-  // Step 3: 查詢正式永久連結
+  // Step 3: 若有文章連結，自動於第 2 樓回覆放連結（主串文保持 0 外部連結）
+  if (commentText && pubJson.id) {
+    try {
+      const rCreate = await fetch(`https://graph.threads.net/${GRAPH_VERSION}/${userId}/threads`, {
+        method: 'POST',
+        body: new URLSearchParams({
+          media_type: 'TEXT',
+          text: commentText,
+          reply_to_id: pubJson.id,
+          access_token: token
+        })
+      });
+      const rCreateJson = await rCreate.json();
+      if (rCreate.ok && rCreateJson.id) {
+        await new Promise(r => setTimeout(r, 2000));
+        const rPub = await fetch(`https://graph.threads.net/${GRAPH_VERSION}/${userId}/threads_publish`, {
+          method: 'POST',
+          body: new URLSearchParams({ creation_id: rCreateJson.id, access_token: token })
+        });
+        if (rPub.ok) {
+          console.log('💬 Threads 第一則回覆已自動附帶文章連結');
+        }
+      }
+    } catch (rErr) {
+      console.warn(`⚠️ Threads 第一則回覆異常: ${rErr.message}`);
+    }
+  }
+
+  // Step 4: 查詢正式永久連結
   let postUrl = `https://www.threads.com/@${process.env.THREADS_USERNAME || 'sunny.lee.5268'}`;
   try {
     const metaResp = await fetch(`https://graph.threads.net/${GRAPH_VERSION}/${pubJson.id}?fields=permalink&access_token=${encodeURIComponent(token)}`);

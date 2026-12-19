@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const tg = require('./telegram_bot');
+const { splitMainPostAndFirstComment } = require('./social_comment_helper');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SOCIAL_DIR = path.join(ROOT_DIR, 'social_posts');
@@ -94,8 +95,9 @@ async function publishToFacebookPage({ targetDir, dryRun, force, notify }) {
   if (!fs.existsSync(fbTextPath)) {
     throw new Error(`找不到貼文文案: ${fbTextPath}`);
   }
-  const message = fs.readFileSync(fbTextPath, 'utf8').trim();
-  validatePostText(message);
+  const rawMessage = fs.readFileSync(fbTextPath, 'utf8').trim();
+  validatePostText(rawMessage);
+  const { mainText: message, commentText } = splitMainPostAndFirstComment(rawMessage);
 
   const coverPath = path.join(targetDir, 'cover.jpg');
   const hasCover = fs.existsSync(coverPath);
@@ -146,6 +148,24 @@ async function publishToFacebookPage({ targetDir, dryRun, force, notify }) {
 
   const postId = resJson.post_id || resJson.id;
   const postUrl = `https://www.facebook.com/${postId}`;
+
+  if (commentText && postId) {
+    try {
+      const cResp = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${postId}/comments`, {
+        method: 'POST',
+        body: new URLSearchParams({ message: commentText, access_token: pageToken })
+      });
+      const cJson = await cResp.json();
+      if (cResp.ok && !cJson.error) {
+        console.log(`💬 Facebook 第一則留言已自動附帶文章連結 (comment_id=${cJson.id})`);
+      } else {
+        console.warn(`⚠️ Facebook 第一則留言未送出: ${JSON.stringify(cJson)}`);
+      }
+    } catch (cErr) {
+      console.warn(`⚠️ Facebook 第一則留言異常: ${cErr.message}`);
+    }
+  }
+
   const record = {
     pageId,
     postId,
