@@ -277,7 +277,7 @@ function lintDirectory(dirPath, repoRoot) {
       const aOut = execSync(`ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${voicePath}"`).toString().trim();
       const vDur = parseFloat(vOut);
       const aDur = parseFloat(aOut);
-      if (!Number.isNaN(vDur) && !Number.isNaN(aDur) && Math.abs(vDur - aDur) > 1.5) {
+      if (!Number.isNaN(vDur) && !Number.isNaN(aDur) && (vDur < aDur - 0.8 || vDur > aDur + 3.2)) {
         errors.push(`[短影音音畫不同步] short_video.mp4 (${vDur.toFixed(1)}s) 與旁白 voiceover_coach.mp3 (${aDur.toFixed(1)}s) 時長落差過大！`);
       }
     } catch (e) {}
