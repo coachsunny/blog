@@ -24,6 +24,64 @@ const FORBIDDEN_DOMAINS = [
   'sunnycoach.github.io'
 ];
 
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c ^= buf[i];
+    for (let k = 0; k < 8; k++) {
+      c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+    }
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/**
+ * 嵌入標準 IPTC/XMP DigitalSourceType=trainedAlgorithmicMedia 中繼資料，
+ * 讓 Meta 系統自動辨識並標示「包含 AI 資訊」，避免未標示 AI 作品警告。
+ */
+function embedAiDisclosureXmp(imgBuf) {
+  if (!Buffer.isBuffer(imgBuf) || imgBuf.length < 34) return imgBuf;
+  if (imgBuf.includes('trainedAlgorithmicMedia')) return imgBuf;
+
+  const xmpXml = [
+    '<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>',
+    '<x:xmpmeta xmlns:x="adobe:ns:meta/">',
+    '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
+    '<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"/>',
+    '</rdf:RDF>',
+    '</x:xmpmeta>',
+    '<?xpacket end="w"?>'
+  ].join('');
+  const xmpBytes = Buffer.from(xmpXml, 'utf8');
+
+  // JPEG (SOI: FF D8) -> insert APP1 XMP segment right after SOI
+  if (imgBuf[0] === 0xff && imgBuf[1] === 0xd8) {
+    const ns = Buffer.from('http://ns.adobe.com/xap/1.0/\0', 'ascii');
+    const segLen = 2 + ns.length + xmpBytes.length;
+    if (segLen <= 65535) {
+      const header = Buffer.alloc(4);
+      header[0] = 0xff;
+      header[1] = 0xe1;
+      header.writeUInt16BE(segLen, 2);
+      return Buffer.concat([imgBuf.subarray(0, 2), header, ns, xmpBytes, imgBuf.subarray(2)]);
+    }
+  }
+
+  // PNG (89 50 4E 47) -> insert iTXt chunk right after IHDR (byte 33)
+  if (imgBuf[0] === 0x89 && imgBuf[1] === 0x50 && imgBuf[2] === 0x4e && imgBuf[3] === 0x47) {
+    const keyword = Buffer.from('XML:com.adobe.xmp\0\0\0\0\0', 'ascii');
+    const data = Buffer.concat([keyword, xmpBytes]);
+    const typeAndData = Buffer.concat([Buffer.from('iTXt', 'ascii'), data]);
+    const lenBuf = Buffer.alloc(4);
+    lenBuf.writeUInt32BE(data.length, 0);
+    const crcBuf = Buffer.alloc(4);
+    crcBuf.writeUInt32BE(crc32(typeAndData), 0);
+    return Buffer.concat([imgBuf.subarray(0, 33), lenBuf, typeAndData, crcBuf, imgBuf.subarray(33)]);
+  }
+
+  return imgBuf;
+}
+
 function getTaipeiDateStr() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 }
@@ -117,7 +175,8 @@ async function publishToFacebookPage({ targetDir, dryRun, force, notify }) {
   let resJson;
   if (hasCover) {
     const form = new FormData();
-    const imgBuf = fs.readFileSync(coverPath);
+    const rawImgBuf = fs.readFileSync(coverPath);
+    const imgBuf = embedAiDisclosureXmp(rawImgBuf);
     form.append('source', new Blob([imgBuf], { type: 'image/jpeg' }), 'cover.jpg');
     form.append('caption', message);
     form.append('published', 'true');
@@ -209,4 +268,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { publishToFacebookPage, validatePostText };
+module.exports = { publishToFacebookPage, validatePostText, embedAiDisclosureXmp };
