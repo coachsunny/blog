@@ -1,7 +1,31 @@
 {
-  "updatedAt": "2026-12-18T23:40:28.369Z",
-  "totalPosts": 89,
+  "updatedAt": "2026-12-19T23:39:43.966Z",
+  "totalPosts": 90,
   "entries": [
+    {
+      "file": "2026-12-20-less-saying-hard-more-abc-micro-tests.md",
+      "slug": "less-saying-hard-more-abc-micro-tests",
+      "date": "2026-12-20",
+      "permalink": "/post/less-saying-hard-more-abc-micro-tests/",
+      "title": "少说“这真的好难”，多做“A/B/C 微调测试”：链接卡关时的行动转向",
+      "description": "孩子一回家就关门、只回一句“还好”，你是不是也说过“这孩子真的很难沟通”？当“好难”成了口头禅，大脑就被锁进问题框架。这篇文章从一顿深夜的剩饭说起，拆解“难度标签”如何偷走你的观察力，并给出 A/B/C 微调测试的实作路径，把每次对话变成一次敏锐的小实验。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "自我觉察",
+        "职场沟通",
+        "亲密关系",
+        "亲子对话",
+        "ICF专业教练"
+      ],
+      "headings": [
+        "一、“好难”不是描述，而是一张提前写好的判决书",
+        "二、把“难”换成一句提问：我做什么会有帮助"
+      ],
+      "goldQuote": "不必等到“不难了”才开口；把下一次对话当成一次小实验，关系就已经在往你这边走。"
+    },
     {
       "file": "2026-12-19-different-dictionaries-under-one-roof-age-and-temperament-diversity.md",
       "slug": "different-dictionaries-under-one-roof-age-and-temperament-diversity",
