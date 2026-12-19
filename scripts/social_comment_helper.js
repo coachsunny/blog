@@ -33,7 +33,7 @@ function splitMainPostAndFirstComment(rawText) {
     mainText = `${mainText}\n\n${pointer}`;
   }
 
-  const commentText = `📖 完整深度長文與教練實戰提問收錄於《心茶記》專欄：\n${articleUrl}`;
+  const commentText = `📖 完整深度長文與教練實戰提問收錄於《心茶記》專欄：\n${articleUrl}\n\n🧭 也歡迎花 1 分鐘做個「心茶記 · 自我覺察小測驗」：\nhttps://blog.portal-coachsunny.com/quiz/`;
   return { mainText, commentText, articleUrl };
 }
 

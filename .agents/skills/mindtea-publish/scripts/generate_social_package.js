@@ -248,10 +248,18 @@ ICF 国际教练联盟认证专业教练（ACC）。专注于深层自我觉察�
   const tagsSc = rawTags.map(t => tw2s(t));
   const tagsTc = rawTags.map(t => s2tw(t));
 
-  // 3. 01_Facebook.txt (Heartfelt story hook + curiosity gap, Traditional Chinese)
+  // Extract ❌ vs ✅ dialogue contrast (high-save-rate social hook)
+  const contrastMatch = bodySc.match(/(❌[^\r\n]+\r?\n✅[^\r\n]+)/);
+  const dialogueContrastSc = contrastMatch ? contrastMatch[1].trim() : '';
+  const dialogueContrastTc = dialogueContrastSc ? s2tw(dialogueContrastSc) : '';
+
+  // 3. 01_Facebook.txt (Heartfelt story hook + actionable contrast + curiosity gap, Traditional Chinese)
+  const fbContrastBlock = dialogueContrastTc
+    ? `\n\n💬 真實對話裡的關鍵轉折：\n${dialogueContrastTc}`
+    : '';
   const fbContent = `【心茶記 · 晨光微光】${titleTc}
 
-${leadParagraphTc}
+${leadParagraphTc}${fbContrastBlock}
 
 ☕ 很多時候，卡住我們的不是事情本身，而是沒被看見的底層慣性。
 我把這背後的「茶禪心智對比卡」、3 個教練覺察提問，以及今晚就能試的微步實驗，完整寫進了專欄裡：
@@ -324,12 +332,15 @@ ${leadParagraphSc}
   }
   const xhsTagsFormatted = `#${specificTags.join(' #')} #心理学 #心茶记`;
 
+  const xhsHighlightBlock = dialogueContrastSc
+    ? `💬 建议直接收藏这组「高情商换句话说」对比：\n${dialogueContrastSc}`
+    : `💡 核心启示与破局关键：\n${keyPointsText}`;
+
   const xhsContent = `${xhsTitle}
 
 ${leadParagraphSc}
 
-${secondParagraphSc ? secondParagraphSc + '\n\n' : ''}💡 核心启示与破局关键：
-${keyPointsText}
+${secondParagraphSc ? secondParagraphSc + '\n\n' : ''}${xhsHighlightBlock}
 
 ☕ 今日教练微思考：
 ${questionMatchSc.replace(/^["“*]+|["”*]+$/g, '').trim()}
