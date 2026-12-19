@@ -219,6 +219,16 @@ async function runDailyPipeline() {
         }
       }
 
+      // 3.5c 自動同步上傳 Shorts 至 YouTube（若 .env 已設定 YOUTUBE_REFRESH_TOKEN）
+      if (social && social.fullPath && process.env.YOUTUBE_CLIENT_ID && process.env.YOUTUBE_CLIENT_SECRET && process.env.YOUTUBE_REFRESH_TOKEN) {
+        try {
+          const { publishToYouTube } = require('./publish_youtube');
+          await publishToYouTube({ targetDir: social.fullPath, dryRun: false, force: false, notify: true });
+        } catch (ytErr) {
+          console.error('⚠️ YouTube Shorts 自動上傳異常:', ytErr.message);
+        }
+      }
+
       // 3.6 基礎設施靜默採樣（僅異常時才主動推播警報）
       try {
         const { collectAndRecord, checkAnomalies } = require('./infra_health_monitor');
