@@ -354,10 +354,32 @@ ${xhsTagsFormatted}
 `;
   fs.writeFileSync(path.join(targetDir, '06_小紅書.txt'), xhsContent, 'utf8');
 
-  // 8. 08_短視頻腳本.txt (30-second Short Video Script based on 5 Archetypes)
+  // 8. 08_短視頻腳本.txt (30-second Short Video Script based on 5 Archetypes + AI radio narration polish)
   const videoScriptPath = path.join(targetDir, '08_短視頻腳本.txt');
   if (!fs.existsSync(videoScriptPath)) {
-    const videoScript = createVideoScriptContent(titleTc, bodyTc, postSlug);
+    let videoScript = createVideoScriptContent(titleTc, bodyTc, postSlug);
+    try {
+      const { execFileSync } = require('child_process');
+      const rewriteScript = path.join(__dirname, 'rewrite_video_narration.js');
+      if (fs.existsSync(rewriteScript)) {
+        const tmpJson = path.join(targetDir, '.narration_input.tmp.json');
+        fs.writeFileSync(tmpJson, JSON.stringify({ title: titleTc, body: bodyTc }), 'utf8');
+        try {
+          const polished = execFileSync('node', [rewriteScript, tmpJson], { encoding: 'utf8', timeout: 25000 }).trim();
+          if (polished && polished.length >= 90 && !polished.includes('Error')) {
+            videoScript = videoScript.replace(
+              /(【二、\s*旁白純文字.*?】\r?\n)[\s\S]*?(\r?\n\r?\n=+\r?\n【三、)/,
+              `$1${polished}$2`
+            );
+            console.log('🎙️ 已透過 AI 改寫為電台說書級口白！');
+          }
+        } finally {
+          if (fs.existsSync(tmpJson)) fs.unlinkSync(tmpJson);
+        }
+      }
+    } catch (rwErr) {
+      console.warn('⚠️ AI 口白改寫略過，保留規則引擎腳本:', rwErr.message);
+    }
     fs.writeFileSync(videoScriptPath, videoScript, 'utf8');
   }
 
