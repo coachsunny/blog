@@ -3,7 +3,7 @@ layout: default
 lang: en
 title: Topics & Tags · Mind Tea Journal
 permalink: /en/tags/
-description: Browse all essays and inquiries in Mind Tea Journal by topic.
+description: Browse all English essays and inquiries in Mind Tea Journal by core topic.
 ---
 
 <!-- Page Header -->
@@ -20,48 +20,94 @@ description: Browse all essays and inquiries in Mind Tea Journal by topic.
       Explore Inquiries by Topic
     </h1>
     <p class="hero-subtitle fade-in fade-in-delay-2" style="margin-bottom: 0;">
-      Every essay is tagged by its core psychological inquiry. Click a tag below to explore related reflections.
+      Click any featured topic below to filter essays instantly; single-essay topics are grouped cleanly underneath.
     </p>
   </div>
 </section>
 
-<!-- Tag Cloud -->
-<section class="section" style="padding: 32px 0;">
-  <div class="container">
-    <div class="tag-cloud scroll-fade">
-      {% assign en_posts = site.posts | where: "lang", "en" %}
-      {% assign raw_tags = "" %}
-      {% for p in en_posts %}
-        {% for t in p.tags %}
-          {% assign raw_tags = raw_tags | append: t | append: "|||" %}
-        {% endfor %}
-      {% endfor %}
-      {% assign all_tags = raw_tags | split: "|||" | uniq | sort %}
+{% assign en_posts = site.posts | where: "lang", "en" %}
+{% assign raw_tags = "" %}
+{% for p in en_posts %}
+  {% for t in p.tags %}
+    {% assign raw_tags = raw_tags | append: t | append: "|||" %}
+  {% endfor %}
+{% endfor %}
+{% assign unique_tags = raw_tags | split: "|||" | uniq %}
 
-      {% for tag in all_tags %}
-        {% if tag != "" %}
-          {% assign count = 0 %}
-          {% for p in en_posts %}
-            {% if p.tags contains tag %}
-              {% assign count = count | plus: 1 %}
-            {% endif %}
-          {% endfor %}
-          <a href="#tag-{{ tag | slugify }}" class="tag tag-lg">
-            {{ tag }}
-            <span class="tag-count">{{ count }}</span>
-          </a>
+{% assign sorted_pairs = "" %}
+{% for tag in unique_tags %}
+  {% if tag != "" %}
+    {% assign count = 0 %}
+    {% for p in en_posts %}
+      {% if p.tags contains tag %}
+        {% assign count = count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+    {% assign padded = count | prepend: "0000" | slice: -4, 4 %}
+    {% assign sorted_pairs = sorted_pairs | append: padded | append: ":::" | append: tag | append: "|||" %}
+  {% endif %}
+{% endfor %}
+{% assign sorted_desc = sorted_pairs | split: "|||" | sort | reverse %}
+
+<!-- Core Tag Cloud (2+ essays) -->
+<section class="section" style="padding: 28px 0 16px;">
+  <div class="container">
+    <div class="tag-cloud scroll-fade" id="tagCloud">
+      <button type="button" class="tag tag-lg tag-filter-btn is-active" data-filter="all" style="cursor:pointer;">
+        All Featured Topics
+      </button>
+      {% assign singleton_count = 0 %}
+      {% for item in sorted_desc %}
+        {% if item != "" %}
+          {% assign parts = item | split: ":::" %}
+          {% assign count = parts[0] | plus: 0 %}
+          {% assign tag = parts[1] %}
+          {% if count >= 2 %}
+            <button type="button" class="tag tag-lg tag-filter-btn" data-filter="tag-{{ forloop.index }}" data-tag-name="{{ tag | escape }}" style="cursor:pointer;">
+              {{ tag }}
+              <span class="tag-count">{{ count }}</span>
+            </button>
+          {% else %}
+            {% assign singleton_count = singleton_count | plus: 1 %}
+          {% endif %}
         {% endif %}
       {% endfor %}
     </div>
+
+    {% if singleton_count > 0 %}
+    <details style="margin-top: 20px; padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(120, 140, 125, 0.22); background: rgba(120, 140, 125, 0.05);">
+      <summary style="cursor: pointer; font-size: 14px; font-weight: 600; opacity: 0.85;">
+        Explore single-essay topics ({{ singleton_count }} topics)
+      </summary>
+      <div class="tag-cloud" style="margin-top: 14px;">
+        {% for item in sorted_desc %}
+          {% if item != "" %}
+            {% assign parts = item | split: ":::" %}
+            {% assign count = parts[0] | plus: 0 %}
+            {% assign tag = parts[1] %}
+            {% if count == 1 %}
+              <button type="button" class="tag tag-filter-btn" data-filter="tag-{{ forloop.index }}" data-tag-name="{{ tag | escape }}" style="cursor:pointer;">
+                {{ tag }}
+                <span class="tag-count">1</span>
+              </button>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
   </div>
 </section>
 
 <!-- Tag Post Lists -->
-<section class="section" style="padding-top: 0;">
+<section class="section" style="padding-top: 12px;" id="tagResultsSection">
   <div class="container">
-    {% for tag in all_tags %}
-      {% if tag != "" %}
-        <div id="tag-{{ tag | slugify }}" class="tag-section scroll-fade">
+    {% for item in sorted_desc %}
+      {% if item != "" %}
+        {% assign parts = item | split: ":::" %}
+        {% assign count = parts[0] | plus: 0 %}
+        {% assign tag = parts[1] %}
+        <div id="tag-{{ forloop.index }}" class="tag-section{% if count == 1 %} is-singleton{% endif %}" data-tag-id="tag-{{ forloop.index }}" data-tag-name="{{ tag | escape }}" {% if count == 1 %}style="display:none;"{% endif %}>
           <div class="tag-section-header">
             <h2 class="tag-section-title">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -70,6 +116,7 @@ description: Browse all essays and inquiries in Mind Tea Journal by topic.
               </svg>
               {{ tag }}
             </h2>
+            <span class="tag-section-count">{{ count }} {% if count == 1 %}essay{% else %}essays{% endif %}</span>
           </div>
 
           <div class="tag-post-list">
@@ -96,3 +143,68 @@ description: Browse all essays and inquiries in Mind Tea Journal by topic.
     {% endfor %}
   </div>
 </section>
+
+<style>
+  .tag-filter-btn {
+    border: 1px solid rgba(120, 140, 125, 0.28);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    transition: all 0.2s ease;
+  }
+  .tag-filter-btn.is-active,
+  .tag-filter-btn:hover {
+    background: #5a7d65;
+    color: #ffffff;
+    border-color: #5a7d65;
+  }
+  .tag-filter-btn.is-active .tag-count,
+  .tag-filter-btn:hover .tag-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+</style>
+
+<script>
+  (function () {
+    const buttons = document.querySelectorAll('.tag-filter-btn');
+    const sections = document.querySelectorAll('.tag-section');
+    const resultsSection = document.getElementById('tagResultsSection');
+
+    function applyFilter(filterId, pushHash) {
+      buttons.forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.filter === filterId);
+      });
+      sections.forEach(sec => {
+        if (filterId === 'all') {
+          sec.style.display = sec.classList.contains('is-singleton') ? 'none' : '';
+        } else {
+          sec.style.display = (sec.dataset.tagId === filterId) ? '' : 'none';
+        }
+      });
+      if (pushHash) {
+        const activeBtn = Array.from(buttons).find(b => b.dataset.filter === filterId);
+        if (filterId === 'all') {
+          history.replaceState(null, '', window.location.pathname);
+        } else if (activeBtn && activeBtn.dataset.tagName) {
+          history.replaceState(null, '', '#' + encodeURIComponent(activeBtn.dataset.tagName));
+        }
+      }
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', function () {
+        applyFilter(this.dataset.filter, true);
+        if (this.dataset.filter !== 'all' && resultsSection) {
+          resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    if (window.location.hash) {
+      const targetName = decodeURIComponent(window.location.hash.slice(1)).replace(/^tag-/, '');
+      const matched = Array.from(buttons).find(b => b.dataset.tagName === targetName || b.dataset.filter === window.location.hash.slice(1));
+      if (matched) applyFilter(matched.dataset.filter, false);
+    }
+  })();
+</script>

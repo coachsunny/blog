@@ -2,7 +2,7 @@
 layout: default
 title: 文章标签
 permalink: /tags/
-description: 按标签浏览心茶记的所有文章，找到你感兴趣的主题。
+description: 按核心主题浏览心茶记的中文专栏文章，聚焦自我觉察、情绪管理、深度倾听与教练领导力。
 ---
 
 <!-- 页面标题 -->
@@ -13,67 +13,197 @@ description: 按标签浏览心茶记的所有文章，找到你感兴趣的主�
         <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
         <line x1="7" y1="7" x2="7.01" y2="7"/>
       </svg>
-      文章标签
+      文章主题索引
     </div>
     <h1 class="hero-title fade-in fade-in-delay-1" style="font-size: clamp(24px, 4vw, 36px);">
-      按主题，找到你想读的文章
+      按核心主题，找到此刻最懂你的文字
     </h1>
     <p class="hero-subtitle fade-in fade-in-delay-2" style="margin-bottom: 0;">
-      每一篇文章都有它的主题标签，点击下方标签，快速找到你感兴趣的内容。
+      点击下方任意主题标签，即可即时筛选对应专栏文章；长尾主题收纳于下方折叠区。
     </p>
   </div>
 </section>
 
-<!-- 标签云 -->
-<section class="section" style="padding: 32px 0;">
+{% assign zh_posts = site.posts | where_exp: "p", "p.lang != 'en'" %}
+{% assign raw_tags = "" %}
+{% for p in zh_posts %}
+  {% for t in p.tags %}
+    {% assign raw_tags = raw_tags | append: t | append: "|||" %}
+  {% endfor %}
+{% endfor %}
+{% assign unique_tags = raw_tags | split: "|||" | uniq %}
+
+{% assign sorted_pairs = "" %}
+{% for tag in unique_tags %}
+  {% if tag != "" %}
+    {% assign count = 0 %}
+    {% for p in zh_posts %}
+      {% if p.tags contains tag %}
+        {% assign count = count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+    {% assign padded = count | prepend: "0000" | slice: -4, 4 %}
+    {% assign sorted_pairs = sorted_pairs | append: padded | append: ":::" | append: tag | append: "|||" %}
+  {% endif %}
+{% endfor %}
+{% assign sorted_desc = sorted_pairs | split: "|||" | sort | reverse %}
+
+<!-- 核心标签云 (2篇以上) -->
+<section class="section" style="padding: 28px 0 16px;">
   <div class="container">
-    <div class="tag-cloud scroll-fade">
-      {% assign tags = site.tags | sort %}
-      {% for tag in tags %}
-      <a href="#tag-{{ tag[0] | slugify }}" class="tag tag-lg">
-        {{ tag[0] }}
-        <span class="tag-count">{{ tag[1].size }}</span>
-      </a>
+    <div class="tag-cloud scroll-fade" id="tagCloud">
+      <button type="button" class="tag tag-lg tag-filter-btn is-active" data-filter="all" style="cursor:pointer;">
+        全部精选主题
+      </button>
+      {% assign singleton_count = 0 %}
+      {% for item in sorted_desc %}
+        {% if item != "" %}
+          {% assign parts = item | split: ":::" %}
+          {% assign count = parts[0] | plus: 0 %}
+          {% assign tag = parts[1] %}
+          {% if count >= 2 %}
+            <button type="button" class="tag tag-lg tag-filter-btn" data-filter="tag-{{ forloop.index }}" data-tag-name="{{ tag | escape }}" style="cursor:pointer;">
+              {{ tag }}
+              <span class="tag-count">{{ count }}</span>
+            </button>
+          {% else %}
+            {% assign singleton_count = singleton_count | plus: 1 %}
+          {% endif %}
+        {% endif %}
       {% endfor %}
     </div>
+
+    {% if singleton_count > 0 %}
+    <details style="margin-top: 20px; padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(120, 140, 125, 0.22); background: rgba(120, 140, 125, 0.05);">
+      <summary style="cursor: pointer; font-size: 14px; font-weight: 600; opacity: 0.85;">
+        探索更多单篇长尾主题（共 {{ singleton_count }} 个）
+      </summary>
+      <div class="tag-cloud" style="margin-top: 14px;">
+        {% for item in sorted_desc %}
+          {% if item != "" %}
+            {% assign parts = item | split: ":::" %}
+            {% assign count = parts[0] | plus: 0 %}
+            {% assign tag = parts[1] %}
+            {% if count == 1 %}
+              <button type="button" class="tag tag-filter-btn" data-filter="tag-{{ forloop.index }}" data-tag-name="{{ tag | escape }}" style="cursor:pointer;">
+                {{ tag }}
+                <span class="tag-count">1</span>
+              </button>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
   </div>
 </section>
 
 <!-- 按标签分类的文章列表 -->
-<section class="section" style="padding-top: 0;">
+<section class="section" style="padding-top: 12px;" id="tagResultsSection">
   <div class="container">
-    {% assign tags = site.tags | sort %}
-    {% for tag in tags %}
-    <div id="tag-{{ tag[0] | slugify }}" class="tag-section scroll-fade">
-      <div class="tag-section-header">
-        <h2 class="tag-section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-            <line x1="7" y1="7" x2="7.01" y2="7"/>
-          </svg>
-          {{ tag[0] }}
-        </h2>
-        <span class="tag-section-count">共 {{ tag[1].size }} 篇</span>
-      </div>
-
-      <div class="tag-post-list">
-        {% for post in tag[1] %}
-        <a href="{{ post.url | relative_url }}" class="tag-post-item">
-          <div class="tag-post-date">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="18" height="18" x="3" y="4" rx="2"/>
-              <path d="M16 2v4"/>
-              <path d="M8 2v4"/>
-              <path d="M3 10h18"/>
-            </svg>
-            {{ post.date | date: '%Y-%m-%d' }}
+    {% for item in sorted_desc %}
+      {% if item != "" %}
+        {% assign parts = item | split: ":::" %}
+        {% assign count = parts[0] | plus: 0 %}
+        {% assign tag = parts[1] %}
+        <div id="tag-{{ forloop.index }}" class="tag-section{% if count == 1 %} is-singleton{% endif %}" data-tag-id="tag-{{ forloop.index }}" data-tag-name="{{ tag | escape }}" {% if count == 1 %}style="display:none;"{% endif %}>
+          <div class="tag-section-header">
+            <h2 class="tag-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                <line x1="7" y1="7" x2="7.01" y2="7"/>
+              </svg>
+              {{ tag }}
+            </h2>
+            <span class="tag-section-count">共 {{ count }} 篇</span>
           </div>
-          <h3 class="tag-post-title">{{ post.title }}</h3>
-          <p class="tag-post-excerpt">{{ post.description | default: post.excerpt | strip_html | truncate: 80 }}</p>
-        </a>
-        {% endfor %}
-      </div>
-    </div>
+
+          <div class="tag-post-list">
+            {% for post in zh_posts %}
+              {% if post.tags contains tag %}
+              <a href="{{ post.url | relative_url }}" class="tag-post-item">
+                <div class="tag-post-date">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="4" rx="2"/>
+                    <path d="M16 2v4"/>
+                    <path d="M8 2v4"/>
+                    <path d="M3 10h18"/>
+                  </svg>
+                  {{ post.date | date: '%Y-%m-%d' }}
+                </div>
+                <h3 class="tag-post-title">{{ post.title }}</h3>
+                <p class="tag-post-excerpt">{{ post.description | default: post.excerpt | strip_html | truncate: 80 }}</p>
+              </a>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
     {% endfor %}
   </div>
 </section>
+
+<style>
+  .tag-filter-btn {
+    border: 1px solid rgba(120, 140, 125, 0.28);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    transition: all 0.2s ease;
+  }
+  .tag-filter-btn.is-active,
+  .tag-filter-btn:hover {
+    background: #5a7d65;
+    color: #ffffff;
+    border-color: #5a7d65;
+  }
+  .tag-filter-btn.is-active .tag-count,
+  .tag-filter-btn:hover .tag-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+</style>
+
+<script>
+  (function () {
+    const buttons = document.querySelectorAll('.tag-filter-btn');
+    const sections = document.querySelectorAll('.tag-section');
+    const resultsSection = document.getElementById('tagResultsSection');
+
+    function applyFilter(filterId, pushHash) {
+      buttons.forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.filter === filterId);
+      });
+      sections.forEach(sec => {
+        if (filterId === 'all') {
+          sec.style.display = sec.classList.contains('is-singleton') ? 'none' : '';
+        } else {
+          sec.style.display = (sec.dataset.tagId === filterId) ? '' : 'none';
+        }
+      });
+      if (pushHash) {
+        const activeBtn = Array.from(buttons).find(b => b.dataset.filter === filterId);
+        if (filterId === 'all') {
+          history.replaceState(null, '', window.location.pathname);
+        } else if (activeBtn && activeBtn.dataset.tagName) {
+          history.replaceState(null, '', '#' + encodeURIComponent(activeBtn.dataset.tagName));
+        }
+      }
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', function () {
+        applyFilter(this.dataset.filter, true);
+        if (this.dataset.filter !== 'all' && resultsSection) {
+          resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    if (window.location.hash) {
+      const targetName = decodeURIComponent(window.location.hash.slice(1)).replace(/^tag-/, '');
+      const matched = Array.from(buttons).find(b => b.dataset.tagName === targetName || b.dataset.filter === window.location.hash.slice(1));
+      if (matched) applyFilter(matched.dataset.filter, false);
+    }
+  })();
+</script>

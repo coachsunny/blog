@@ -351,7 +351,7 @@ english-kebab-case-slug
 ===CATEGORIES===
 自我觉察, 核心信念
 ===TAGS===
-标签1, 标签2, ICF专业教练, 心茶记
+4到5个简体中文标签（优先从核心词库“自我觉察, 核心信念, 深度倾听, 情绪管理, 亲密关系, 职场沟通, 领导力, 自我接纳, 边界感, 人生意义, ICF专业教练, 心茶记”选取2到3个，再补1到2个具体场景词，避免大量一次性标签）
 ===COVER_PROMPT===
 Detailed 16:9 Zen tea photography prompt in English, ceramic teacup, steam, natural wood, morning light, zero text
 ===BODY===
