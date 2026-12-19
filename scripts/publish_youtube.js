@@ -354,7 +354,10 @@ async function publishToYouTube({ targetDir: explicitDir = null, dryRun = false,
   console.log(`✅ YouTube Shorts 發布成功：${videoUrl}`);
 
   if (notify) {
-    await tg.sendMessage(`▶️ YouTube Shorts 自動發布成功\n目錄：${dirName}\n標題：${metadata.title}\n連結：${videoUrl}`);
+    await tg.sendMessage(
+      `▶️ YouTube Shorts 自動發布成功\n目錄：${dirName}\n標題：${metadata.title}\n連結：${videoUrl}`,
+      { parse_mode: undefined }
+    );
   }
   return receipt;
 }

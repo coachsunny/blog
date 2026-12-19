@@ -165,7 +165,7 @@ async function publishToFacebookPage({ targetDir, dryRun, force, notify }) {
       `📂 篇名：${path.basename(targetDir)}`,
       `🔗 直達貼文：${postUrl}`
     ].join('\n');
-    await tg.sendMessage(tgMsg);
+    await tg.sendMessage(tgMsg, { parse_mode: undefined });
   }
 
   return record;
