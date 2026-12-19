@@ -77,7 +77,7 @@ function s2tw(text) {
   out = charArray.join('');
   out = postS2TwFixes(out)
     .replace(/隻([是有要能剩需好會見因管怕得]|不過)/g, '只$1')
-    .replace(/麵([對臨前向子貌相目孔具色談議])|([方表畫裡外前後上下直正負片全界層局側顏臉情場體])麵/g, (m, a, b) => (a ? `面${a}` : `${b}面`));
+    .replace(/[麵麪]([對臨前向子貌相目孔具色談議])|([方表畫裡外前後上下直正負片全界層局側顏臉情場體])[麵麪]/g, (m, a, b) => (a ? `面${a}` : `${b}面`));
 
   // 3. Punctuation conversion (Mainland quotes to Taiwan quotes)
   out = out

@@ -226,7 +226,7 @@ function run() {
     assert.strictEqual(s2tw('喝杯茶面对人生小议题'), '喝杯茶面對人生小議題', '面对 必須正確轉譯為 面對');
     assert.strictEqual(s2tw('心理层面与表面'), '心理層面與表面', '层面/表面不可誤轉為 麵');
     const defHtml = fs.readFileSync(path.join(ROOT_DIR, '_layouts', 'default.html'), 'utf8');
-    assert(defHtml.includes("replace(/麵("), 'default.html 前端繁簡轉換必須包含 麵->面 防呆');
+    assert(defHtml.includes("replace(/[麵麪]("), 'default.html 前端繁簡轉換必須包含 麵/麪->面 防呆');
     console.log('✅ [PASS 18/18] 簡轉繁「麵對 -> 面對」前後端雙重防呆檢查通過');
     passed++;
   }
