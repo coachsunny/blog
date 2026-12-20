@@ -239,6 +239,16 @@ async function runDailyPipeline() {
         }
       }
 
+      // 3.5e 自動同步發布短影音至 Facebook 粉專 Reels
+      if (social && social.fullPath && process.env.FB_PAGE_ID && process.env.FB_PAGE_ACCESS_TOKEN) {
+        try {
+          const { publishToFacebookReel } = require('./publish_facebook_reel');
+          await publishToFacebookReel({ targetDir: social.fullPath, dryRun: false, force: false, notify: true });
+        } catch (reelErr) {
+          console.error('⚠️ Facebook Reel 自動發布異常:', reelErr.message);
+        }
+      }
+
       // 3.6 基礎設施靜默採樣（僅異常時才主動推播警報）
       try {
         const { collectAndRecord, checkAnomalies } = require('./infra_health_monitor');
