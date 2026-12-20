@@ -219,9 +219,24 @@ async function publishToFacebookPage({ targetDir, dryRun, force, notify }) {
         console.log(`💬 Facebook 第一則留言已自動附帶文章連結 (comment_id=${cJson.id})`);
       } else {
         console.warn(`⚠️ Facebook 第一則留言未送出: ${JSON.stringify(cJson)}`);
+        // Fallback: restore link into main post caption so readers never lose the link
+        const patchResp = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${postId}`, {
+          method: 'POST',
+          body: new URLSearchParams({ message: rawMessage, access_token: pageToken })
+        });
+        const patchJson = await patchResp.json();
+        if (patchResp.ok && patchJson.success) {
+          console.log('🩹 已自動將原文連結補回主貼文，確保讀者可點擊閱讀');
+        }
       }
     } catch (cErr) {
       console.warn(`⚠️ Facebook 第一則留言異常: ${cErr.message}`);
+      try {
+        await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${postId}`, {
+          method: 'POST',
+          body: new URLSearchParams({ message: rawMessage, access_token: pageToken })
+        });
+      } catch (_) {}
     }
   }
 
