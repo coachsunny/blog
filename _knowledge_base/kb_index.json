@@ -1,7 +1,31 @@
 {
-  "updatedAt": "2026-12-19T23:39:43.966Z",
-  "totalPosts": 90,
+  "updatedAt": "2026-12-20T23:39:38.456Z",
+  "totalPosts": 91,
   "entries": [
+    {
+      "file": "2026-12-21-silent-bias-email-cold-war-office.md",
+      "slug": "silent-bias-email-cold-war-office",
+      "date": "2026-12-21",
+      "permalink": "/post/silent-bias-email-cold-war-office/",
+      "title": "坐在同一间办公室却只用 Email 冷战？拆解“沉默偏见”如何叠加成僵局",
+      "description": "明明坐在同一间办公室，沟通却只剩冷冰冰的 Email，到底该怎么办？下属不回消息、同事已读不回，关系怎么越走越远？教练洞察：多数僵局不是某件大事造成的，而是双方忽略彼此当下的生理与心理情境，把未澄清的误会一层层叠加成对“人品”的整体印象。打破沉默偏见，从一次当面的核实开始。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "职场沟通",
+        "自我觉察",
+        "核心信念",
+        "跨部门协作",
+        "深度倾听"
+      ],
+      "headings": [
+        "一、沉默偏见：误会如何被叠成“人品”",
+        "二、把“判决”退回“假设”的觉察空间"
+      ],
+      "goldQuote": "沉默不会自己变成理解，它只会被我们读成最坏的那一版；打破冷战的第一步，不是说服对方，而是把你心里的判决，轻轻放回“假设”的位置。"
+    },
     {
       "file": "2026-12-20-less-saying-hard-more-abc-micro-tests.md",
       "slug": "less-saying-hard-more-abc-micro-tests",
