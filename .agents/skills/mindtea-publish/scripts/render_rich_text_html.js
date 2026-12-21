@@ -278,15 +278,27 @@ function parseMarkdown(md, lang = 'zh-TW', assetDir = null, postSlug = '') {
         }
       }
 
+      let bqParaLines = [];
+
+      function bqFlushPara() {
+        if (bqParaLines.length > 0) {
+          innerHtml.push(`  <p>${bqParaLines.map(l => inlineFormat(l)).join('<br>')}</p>`);
+          bqParaLines = [];
+        }
+      }
+
       for (const rawBqLine of blockquoteLines) {
-        const bqLine = rawBqLine.trim();
-        // Empty lines within blockquotes preserve paragraph separation without breaking lists
+        // Preserve full-width spaces (\u3000) for clean visual indentation while trimming ASCII whitespace
+        const bqLine = rawBqLine.replace(/^[ \t]+|[ \t\r]+$/g, '');
         if (!bqLine) {
+          bqFlushList();
+          bqFlushPara();
           continue;
         }
 
         const olM = bqLine.match(/^(\d+)\.\s+(.*)/);
         if (olM) {
+          bqFlushPara();
           if (!bqInList || bqListType !== 'ol') {
             bqFlushList();
             bqInList = true;
@@ -299,6 +311,7 @@ function parseMarkdown(md, lang = 'zh-TW', assetDir = null, postSlug = '') {
 
         const ulM = bqLine.match(/^[-*]\s+(.*)/);
         if (ulM) {
+          bqFlushPara();
           if (!bqInList || bqListType !== 'ul') {
             bqFlushList();
             bqInList = true;
@@ -310,8 +323,9 @@ function parseMarkdown(md, lang = 'zh-TW', assetDir = null, postSlug = '') {
         }
 
         bqFlushList();
-        innerHtml.push(`  <p>${inlineFormat(bqLine)}</p>`);
+        bqParaLines.push(bqLine);
       }
+      bqFlushPara();
       bqFlushList();
 
       const bqStyle = 'margin: 20px 0; padding: 16px 22px; background: #f4f8f5; border-left: 4px solid #4a7c59; border-radius: 0 8px 8px 0; color: #2d4533; font-size: 15.5px;';
