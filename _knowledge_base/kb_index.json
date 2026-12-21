@@ -1,7 +1,31 @@
 {
-  "updatedAt": "2026-12-20T23:39:38.456Z",
-  "totalPosts": 91,
+  "updatedAt": "2026-12-21T23:40:21.047Z",
+  "totalPosts": 92,
   "entries": [
+    {
+      "file": "2026-12-22-defusing-sharp-messages-observer-dissociation.md",
+      "slug": "defusing-sharp-messages-observer-dissociation",
+      "date": "2026-12-22",
+      "permalink": "/post/defusing-sharp-messages-observer-dissociation/",
+      "title": "收到带刺的消息，先别急着回：用“旁观者解离”把对话放进中性空间",
+      "description": "深夜收到一句带刺的消息，胸口发紧、手指发痒，很想立刻回击？收到带刺消息怎么不被激怒？教练提醒：对方语气里的尖刺，往往反映的是他的信念与当下压力，与你的个人价值无关。学会把情绪外衣剥下来放在桌面，用旁观者视角看清那句话真正想处理的事实，对话才有机会继续。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "职场沟通",
+        "情绪管理",
+        "自我觉察",
+        "领导力",
+        "跨部门协作"
+      ],
+      "headings": [
+        "一、刺不是长在你身上，是长在他的语气里",
+        "二、把话放进中性空间，再决定怎么回"
+      ],
+      "goldQuote": "刺是长在语气里的，不是长在你身上的。把情绪外衣放到桌面，你才看得清那句话真正想处理的事——也才拿得回回应的主动权。"
+    },
     {
       "file": "2026-12-21-silent-bias-email-cold-war-office.md",
       "slug": "silent-bias-email-cold-war-office",
