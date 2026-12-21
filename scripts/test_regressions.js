@@ -232,7 +232,19 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/18`);
+  // Test 19: Tea Zen comparison blockquote hard line breaks (trailing 2 spaces) & no literal '· 四字' placeholder
+  {
+    const genSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'generate_daily_post.js'), 'utf8');
+    assert(genSrc.includes('formatComparisonBlockquotes'), 'generate_daily_post.js 必須包含 formatComparisonBlockquotes 行尾雙空白換行修正');
+    assert(!genSrc.includes('[別名 · 4字]'), 'generate_daily_post.js 不可殘留易被模型照抄的 [別名 · 4字] 佔位符');
+    const post21 = fs.readFileSync(path.join(ROOT_DIR, '_posts', '2026-12-21-silent-bias-email-cold-war-office.md'), 'utf8');
+    assert(!post21.includes('· 四字'), '12/21 文章不可殘留 · 四字');
+    assert(/・思维焦点：[^\n]+  \r?\n/.test(post21), '12/21 文章心智框架對比卡必須有行尾雙空白硬換行');
+    console.log('✅ [PASS 19/19] 官網 Markdown 引用塊硬換行與佔位符防呆檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/19`);
 }
 
 run();

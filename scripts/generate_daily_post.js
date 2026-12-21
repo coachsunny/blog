@@ -321,14 +321,14 @@ ${recentFeedback.map(f => `- ${f}`).join('\n')}
    - **第二步（\`### 一、...\` 底層心理機制拆解，約 600–800 字）**：深入拆解行為背後的心理防衛、信念假設與真實代價，並附上**完整茶禪思維對比卡**（每行最前面務必加上 \`>\`）：
 > 🌲 **心智框架对比：[主題名稱]**
 >
-> ❌ **旧惯性（[別名 · 4字]）**
-> 　　・思维焦点：...
-> 　　・情绪状态：...
+> ❌ **旧惯性（[精炼别名，例如：原地纠缠]）**  
+> 　　・思维焦点：...  
+> 　　・情绪状态：...  
 > 　　・实际结果：...
 >
-> 💡 **愿景框架（[別名 · 4字]）**
-> 　　・思维焦点：...
-> 　　・情绪状态：...
+> 💡 **愿景框架（[精炼别名，例如：破局微步]）**  
+> 　　・思维焦点：...  
+> 　　・情绪状态：...  
 > 　　・实际结果：...
    - **第三步（\`### 二、...\` 覺察空間與有力提問，約 350–450 字）**：先鋪陳觀點轉換，**可依情境自然穿插一組 2 輪簡短「真實對話重播」（一般本能回應 ❌ vs. 教練式提問 ✅）讓讀者直接看見轉折**，再附上標準引用塊提問卡（每行最前面務必加上 \`>\`，去說教、純粹留白）：
 > 🌿 **心茶记 · 教练觉察提问：**
@@ -586,6 +586,13 @@ lang: en
 ---
 
 `;
+
+  const formatComparisonBlockquotes = (md) => (md || '')
+    .replace(/\s*[·・]\s*(?:四字|4字)(?=[）)])/g, '')
+    .replace(/^(>\s*(?:❌|💡|　　・|・|\*?\s*Focus|\*?\s*Emotion|\*?\s*Outcome|-\s*Focus|-\s*Emotion|-\s*Outcome).*?)[ \t]*$/gm, '$1  ');
+
+  zhArticle.body_zh = formatComparisonBlockquotes(zhArticle.body_zh);
+  enArticle.body_en = formatComparisonBlockquotes(enArticle.body_en);
 
   if (dryRun) {
     const dryDir = path.join(ROOT_DIR, '_drafts', 'dry_run_test');
