@@ -1,7 +1,31 @@
 {
-  "updatedAt": "2026-12-21T23:40:21.047Z",
-  "totalPosts": 92,
+  "updatedAt": "2026-12-22T23:41:58.046Z",
+  "totalPosts": 93,
   "entries": [
+    {
+      "file": "2026-12-23-situational-verification-mirror-feedback-remote-teams.md",
+      "slug": "situational-verification-mirror-feedback-remote-teams",
+      "date": "2026-12-23",
+      "permalink": "/post/situational-verification-mirror-feedback-remote-teams/",
+      "title": "你说的“冥想”不是我以為的冥想：高压与远距团队必备的“情境核实与镜像反馈”",
+      "description": "线上会议裡一句“大家先冥想五分鐘”，為何让团队气氛瞬间凝结？远距与跨部门沟通最贵的成本，不是说错话，而是双方对同一个词的定义根本不同。本文拆解“情境核实”与“镜像反馈”的教练技术，教你用原样覆诵关键词，让对方照见自己的信念，消除九成隐性误判。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "职场沟通",
+        "深度倾听",
+        "ICF专业教练",
+        "远程协作",
+        "镜像反馈"
+      ],
+      "headings": [
+        "一、同一个词，两种世界：远距沟通裡的“定义落差”",
+        "二、镜像反馈：把对方的词，像镜子一样照回去"
+      ],
+      "goldQuote": "沟通里最深的误解，不是听错了一个字，而是我们从未确认，那个字在对方心里长成什么样子。"
+    },
     {
       "file": "2026-12-22-defusing-sharp-messages-observer-dissociation.md",
       "slug": "defusing-sharp-messages-observer-dissociation",
