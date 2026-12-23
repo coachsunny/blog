@@ -1,7 +1,31 @@
 {
-  "updatedAt": "2026-12-22T23:41:58.046Z",
-  "totalPosts": 93,
+  "updatedAt": "2026-12-23T23:40:49.595Z",
+  "totalPosts": 94,
   "entries": [
+    {
+      "file": "2026-12-24-stop-relying-on-willpower-build-time-and-people-frameworks.md",
+      "slug": "stop-relying-on-willpower-build-time-and-people-frameworks",
+      "date": "2026-12-24",
+      "permalink": "/post/stop-relying-on-willpower-build-time-and-people-frameworks/",
+      "title": "高管也戒不掉的抱怨习惯：用“时间与人际框架”取代苦撑意志力",
+      "description": "明明下定决心不再抱怨公司政治，为什么一开完会又忍不住？这不是你意志薄弱，而是意志力本就会潮起潮落。本文从一位高管的真实转变出发，谈如何用固定的时间节点与特定伙伴搭起支撑框架，让改变不再靠苦撑，而是自然发生。",
+      "categories": [
+        "自我觉察",
+        "核心信念"
+      ],
+      "tags": [
+        "自我觉察",
+        "职场沟通",
+        "领导力",
+        "情绪管理",
+        "高管教练"
+      ],
+      "headings": [
+        "一、抱怨不是性格问题，而是框架缺席",
+        "二、从“我要改”到“谁在什么时候陪我改”"
+      ],
+      "goldQuote": "意志力是浪花，框架是河床。浪花会起会落，河床却决定水往哪里流。"
+    },
     {
       "file": "2026-12-23-situational-verification-mirror-feedback-remote-teams.md",
       "slug": "situational-verification-mirror-feedback-remote-teams",
