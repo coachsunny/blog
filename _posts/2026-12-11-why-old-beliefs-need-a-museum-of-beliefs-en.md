@@ -4,7 +4,7 @@ title: "Why Logic Can't Change Old Beliefs: You Haven't Given Them a Place in th
 date: 2026-12-11 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Old-Beliefs, Identity-Shift, Letting-Go, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/why-old-beliefs-need-a-museum-of-beliefs/
+permalink: /post/why-old-beliefs-need-a-museum-of-beliefs-en/
 lang: en
 ---
 

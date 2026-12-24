@@ -4,7 +4,7 @@ title: "The Complaint Habit Even Executives Can't Quit: Replace Willpower Strugg
 date: 2026-12-24 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Habit Change, Willpower, Coaching Questions, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/stop-relying-on-willpower-build-time-and-people-frameworks/
+permalink: /post/stop-relying-on-willpower-build-time-and-people-frameworks-en/
 lang: en
 ---
 

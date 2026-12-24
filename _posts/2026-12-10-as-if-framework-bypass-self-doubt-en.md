@@ -4,7 +4,7 @@ title: "Act As If You've Already Done It: Using the \"As-If\" Framework to Get P
 date: 2026-12-10 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [As-If Framework, Self-Doubt, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/as-if-framework-bypass-self-doubt/
+permalink: /post/as-if-framework-bypass-self-doubt-en/
 lang: en
 ---
 

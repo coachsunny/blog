@@ -4,7 +4,7 @@ title: "Why Seeking Recognition Makes You Fragile: How to Build Grounded Inner W
 date: 2026-11-27 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Recognition, Inner-Strength, Self-Worth, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/the-art-of-recognition-and-inner-worth/
+permalink: /post/the-art-of-recognition-and-inner-worth-en/
 lang: en
 ---
 

@@ -4,7 +4,7 @@ title: "Starting Messy, Finding Courage: How to Lift Perfectionism's Fog and Get
 date: 2026-11-29 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Perfectionism, Procrastination, Action, Self-Compassion, Growth Mindset, ICF-Coaching, Mind-Tea-Journal, Courage, Getting Started, Overcoming Fear, Inner Peace]
-permalink: /post/the-courage-to-begin-messy/
+permalink: /post/the-courage-to-begin-messy-en/
 lang: en
 ---
 

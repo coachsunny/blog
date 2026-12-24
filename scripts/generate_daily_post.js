@@ -581,7 +581,7 @@ title: "${enArticle.title_en.replace(/"/g, '\\"')}"
 date: ${dateStr} 08:00:00 +0800
 categories: [${(enArticle.categories_en || ['Self-Awareness']).join(', ')}]
 tags: [${(enArticle.tags_en || ['ICF-Coaching', 'Mind-Tea-Journal']).join(', ')}]
-permalink: /post/${slug}/
+permalink: /post/${slug}-en/
 lang: en
 ---
 

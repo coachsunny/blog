@@ -4,7 +4,7 @@ title: "The Office \"Nice Guy\" Who Says Yes to Everything Is Actually Living in
 date: 2026-12-16 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [People-Pleasing, Boundaries, Scarcity-Mindset, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/say-yes-to-everything-scarcity-mindset/
+permalink: /post/say-yes-to-everything-scarcity-mindset-en/
 lang: en
 ---
 

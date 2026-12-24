@@ -4,7 +4,7 @@ title: "When You Say \"Meditation,\" I Hear Something Else: Situation-Checking a
 date: 2026-12-23 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Remote Work, Communication, Mirror Feedback, Situation Checking, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/situational-verification-mirror-feedback-remote-teams/
+permalink: /post/situational-verification-mirror-feedback-remote-teams-en/
 lang: en
 ---
 

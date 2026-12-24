@@ -4,7 +4,7 @@ title: "Swap “But” for “And”: How One Word Can Instantly Lower a Coworke
 date: 2026-12-07 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Reframing, Communication, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/swap-but-for-and-reframing-defensiveness/
+permalink: /post/swap-but-for-and-reframing-defensiveness-en/
 lang: en
 ---
 

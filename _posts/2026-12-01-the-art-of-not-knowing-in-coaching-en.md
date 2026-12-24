@@ -4,7 +4,7 @@ title: "I Don't Know\": When the Answer Isn't Ready Yet, How a Coach Stays With 
 date: 2026-12-01 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Answer-Anxiety, Staying-Present, Not-Knowing, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/the-art-of-not-knowing-in-coaching/
+permalink: /post/the-art-of-not-knowing-in-coaching-en/
 lang: en
 ---
 

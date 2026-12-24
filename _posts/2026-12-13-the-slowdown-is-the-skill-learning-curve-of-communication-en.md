@@ -4,7 +4,7 @@ title: "Switched to a New Way of Communicating and Now You Feel Slow and Stuck? 
 date: 2026-12-13 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Communication-Transition, Internalization, Self-Compassion, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/the-slowdown-is-the-skill-learning-curve-of-communication/
+permalink: /post/the-slowdown-is-the-skill-learning-curve-of-communication-en/
 lang: en
 ---
 

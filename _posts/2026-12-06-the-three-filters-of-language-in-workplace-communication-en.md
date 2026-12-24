@@ -4,7 +4,7 @@ title: "Didn't I Already Explain This?\" — Seeing the Delete, Distort, and Gen
 date: 2026-12-06 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Workplace-Communication, Language-Filters, NLP, Mental-Models, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/the-three-filters-of-language-in-workplace-communication/
+permalink: /post/the-three-filters-of-language-in-workplace-communication-en/
 lang: en
 ---
 

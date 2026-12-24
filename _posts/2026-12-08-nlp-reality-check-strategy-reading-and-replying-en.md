@@ -4,7 +4,7 @@ title: "He Left Me on Read—Does That Mean He Doesn't Care? Using the NLP \"Rea
 date: 2026-12-08 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Complex-Equivalence, Reality-Check, Downward-Categorization, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/nlp-reality-check-strategy-reading-and-replying/
+permalink: /post/nlp-reality-check-strategy-reading-and-replying-en/
 lang: en
 ---
 

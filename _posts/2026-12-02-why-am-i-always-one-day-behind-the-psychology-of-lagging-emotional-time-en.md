@@ -4,7 +4,7 @@ title: "Why Do You Always Feel \"One Step Behind\"? It's Not About Not Having En
 date: 2026-12-02 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Emotional-Clock, Feeling-Behind, Self-Awareness, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/why-am-i-always-one-day-behind-the-psychology-of-lagging-emotional-time/
+permalink: /post/why-am-i-always-one-day-behind-the-psychology-of-lagging-emotional-time-en/
 lang: en
 ---
 

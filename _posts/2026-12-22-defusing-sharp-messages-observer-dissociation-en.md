@@ -4,7 +4,7 @@ title: "When a Sharp Message Arrives, Don't Rush to Reply: Use \"Observer Detach
 date: 2026-12-22 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Observer-Detachment, Emotional-Awareness, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/defusing-sharp-messages-observer-dissociation/
+permalink: /post/defusing-sharp-messages-observer-dissociation-en/
 lang: en
 ---
 

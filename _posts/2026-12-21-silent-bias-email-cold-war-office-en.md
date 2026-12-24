@@ -4,7 +4,7 @@ title: "Sitting in the Same Office but Fighting with Cold Emails? How “Silence
 date: 2026-12-21 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Silence-Bias, Assumptions, Workplace-Communication, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/silent-bias-email-cold-war-office/
+permalink: /post/silent-bias-email-cold-war-office-en/
 lang: en
 ---
 

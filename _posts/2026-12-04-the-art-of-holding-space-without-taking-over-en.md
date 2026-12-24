@@ -4,7 +4,7 @@ title: "Holding Someone Else's Teacup: Why the Burn Is Always on Your Hand — O
 date: 2026-12-04 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Boundaries, Letting-Go, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/the-art-of-holding-space-without-taking-over/
+permalink: /post/the-art-of-holding-space-without-taking-over-en/
 lang: en
 ---
 

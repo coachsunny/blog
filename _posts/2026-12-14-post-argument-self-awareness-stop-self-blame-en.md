@@ -4,7 +4,7 @@ title: "Couldn't Hold It In Again\" in Close Relationships? Use After-the-Fact A
 date: 2026-12-14 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [After-the-Fact Awareness, Self-Compassion, Close Relationships, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/post-argument-self-awareness-stop-self-blame/
+permalink: /post/post-argument-self-awareness-stop-self-blame-en/
 lang: en
 ---
 

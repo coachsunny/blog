@@ -4,7 +4,7 @@ title: "Say Less \"This Is So Hard,\" Do More \"A/B/C Tiny Adjustment Tests\": S
 date: 2026-12-20 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Communication, Parenting, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/less-saying-hard-more-abc-micro-tests/
+permalink: /post/less-saying-hard-more-abc-micro-tests-en/
 lang: en
 ---
 

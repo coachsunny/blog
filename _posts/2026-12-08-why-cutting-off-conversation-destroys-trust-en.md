@@ -4,7 +4,7 @@ title: "One-Sided Shutdown: Why Your \"Let's Cool Off\" Feels Like the Coldest D
 date: 2026-12-08 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Boundaries, Emotional-Safety, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/why-cutting-off-conversation-destroys-trust/
+permalink: /post/why-cutting-off-conversation-destroys-trust-en/
 lang: en
 ---
 

@@ -4,7 +4,7 @@ title: "Lying on the Couch on Saturday Watching TV: Seeing the “Unconscious Re
 date: 2026-12-17 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Procrastination, Hidden-Commitment, Self-Awareness, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/the-hidden-commitment-behind-procrastination/
+permalink: /post/the-hidden-commitment-behind-procrastination-en/
 lang: en
 ---
 

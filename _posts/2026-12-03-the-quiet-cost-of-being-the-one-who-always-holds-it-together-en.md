@@ -4,7 +4,7 @@ title: "Someone Always Quietly Catches Everything in Meetings: On the Hidden Cos
 date: 2026-12-03 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Over-Responsibility, Letting-Go, Boundaries, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/the-quiet-cost-of-being-the-one-who-always-holds-it-together/
+permalink: /post/the-quiet-cost-of-being-the-one-who-always-holds-it-together-en/
 lang: en
 ---
 

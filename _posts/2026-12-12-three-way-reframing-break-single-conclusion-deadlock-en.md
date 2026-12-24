@@ -4,7 +4,7 @@ title: "Stuck on One Conclusion? How to Break Free Using \"Up, Down, and Sideway
 date: 2026-12-12 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Chunking, Reframing, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/three-way-reframing-break-single-conclusion-deadlock/
+permalink: /post/three-way-reframing-break-single-conclusion-deadlock-en/
 lang: en
 ---
 

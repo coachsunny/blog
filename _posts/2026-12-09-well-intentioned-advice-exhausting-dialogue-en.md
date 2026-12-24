@@ -4,7 +4,7 @@ title: "Why Good Advice Can Be the Most Draining Conversation"
 date: 2026-12-09 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Good-Advice, Listening, Coaching-Presence, Mind-Tea-Journal, ICF-Coaching]
-permalink: /post/well-intentioned-advice-exhausting-dialogue/
+permalink: /post/well-intentioned-advice-exhausting-dialogue-en/
 lang: en
 ---
 

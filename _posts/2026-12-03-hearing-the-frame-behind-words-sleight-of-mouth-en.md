@@ -4,7 +4,7 @@ title: "\"I'm a Total Failure\" vs. \"My Effort Was Wasted\": How Shifting the H
 date: 2026-12-03 17:00:00 +0800
 categories: [Language-and-Cognition, Coaching-Skills]
 tags: [Sleight-of-Mouth, Reframing, Self-Awareness, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/hearing-the-frame-behind-words-sleight-of-mouth/
+permalink: /post/hearing-the-frame-behind-words-sleight-of-mouth-en/
 lang: en
 description: "Inspired by Sleight of Mouth, discover how every sentence rests on a hidden assumption or frame—and how shifting that frame with gentle coaching questions changes your reality."
 ---

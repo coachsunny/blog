@@ -4,7 +4,7 @@ title: "Afraid That Asking Makes You Look Unprofessional? In Cross-Background Co
 date: 2026-12-18 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Asking Questions, Cross-Cultural Collaboration, Professionalism, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/asking-permission-before-assuming-cross-background-trust/
+permalink: /post/asking-permission-before-assuming-cross-background-trust-en/
 lang: en
 ---
 

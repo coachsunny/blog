@@ -4,7 +4,7 @@ title: "Why Saying 'Forget It' Still Hurts: Forgiveness Is Taking Back Your Emot
 date: 2026-11-28 08:00:00 +0800
 categories: [Emotional-Energy, Self-Awareness]
 tags: [Gratitude, Forgiveness, Emotional-Boundaries, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/forgiveness-as-emotional-sovereignty/
+permalink: /post/forgiveness-as-emotional-sovereignty-en/
 lang: en
 ---
 

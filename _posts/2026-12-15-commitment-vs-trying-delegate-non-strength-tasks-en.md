@@ -4,7 +4,7 @@ title: "The Big Picture Is Right, So Why Do You Keep Getting Stuck? What Amy and
 date: 2026-12-15 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Delegation, Strengths, Procrastination, Commitment, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/commitment-vs-trying-delegate-non-strength-tasks/
+permalink: /post/commitment-vs-trying-delegate-non-strength-tasks-en/
 lang: en
 ---
 

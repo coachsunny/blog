@@ -4,7 +4,7 @@ title: "The Body Tells the Truth Before the Mouth Does: Reading the Unspoken “
 date: 2026-12-05 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Body-Awareness, Emotional-Honesty, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/the-body-knows-before-the-mind-admits/
+permalink: /post/the-body-knows-before-the-mind-admits-en/
 lang: en
 ---
 

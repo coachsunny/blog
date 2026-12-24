@@ -4,7 +4,7 @@ title: "Stop Talking to Your Kids with an Adult Dictionary: The Age and Personal
 date: 2026-12-19 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Family Communication, Listening, ICF-Coaching, Mind-Tea-Journal]
-permalink: /post/different-dictionaries-under-one-roof-age-and-temperament-diversity/
+permalink: /post/different-dictionaries-under-one-roof-age-and-temperament-diversity-en/
 lang: en
 ---
 

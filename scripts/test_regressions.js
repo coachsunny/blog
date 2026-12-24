@@ -244,7 +244,31 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/19`);
+  // Test 20: Prevent ZH/EN permalink collisions in _posts/ and ensure *-en.md permalinks end with -en/
+  {
+    const postsDir = path.join(ROOT_DIR, '_posts');
+    const files = fs.readdirSync(postsDir).filter(f => f.endsWith('.md'));
+    const seen = new Map();
+    for (const f of files) {
+      const txt = fs.readFileSync(path.join(postsDir, f), 'utf8');
+      const fm = txt.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (!fm) continue;
+      const pm = fm[1].match(/^permalink:\s*(.+)$/m);
+      if (!pm) continue;
+      const p = pm[1].trim().replace(/^['"]|['"]$/g, '');
+      assert(!seen.has(p), `Duplicate permalink "${p}" in ${seen.get(p)} and ${f}`);
+      seen.set(p, f);
+      if (f.endsWith('-en.md')) {
+        assert(p.endsWith('-en/') || p.startsWith('/en/post/'), `English post ${f} permalink "${p}" must end with -en/ or start with /en/post/`);
+      }
+    }
+    const genSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'generate_daily_post.js'), 'utf8');
+    assert(genSrc.includes('permalink: /post/${slug}-en/'), 'generate_daily_post.js 英文版必須使用 /post/${slug}-en/ permalink');
+    console.log('✅ [PASS 20/20] 中英文文章 Permalink 防碰撞與 -en/ 規範檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/20`);
 }
 
 run();

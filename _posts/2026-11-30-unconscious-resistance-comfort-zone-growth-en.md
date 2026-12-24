@@ -4,7 +4,7 @@ title: "Why Do We Know Where to Grow, But Our Feet Feel Stuck? Exploring the Hid
 date: 2026-11-30 08:00:00 +0800
 categories: [Self-Awareness, Core-Beliefs]
 tags: [Comfort-Zone, Subconscious, Coaching-Reflection, Micro-Experiments, Mind-Tea-Journal]
-permalink: /post/unconscious-resistance-comfort-zone-growth/
+permalink: /post/unconscious-resistance-comfort-zone-growth-en/
 lang: en
 ---
 
