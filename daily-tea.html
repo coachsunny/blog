@@ -1,0 +1,402 @@
+---
+layout: default
+title: "每日一茶 · 觉察提问卡"
+permalink: /daily-tea/
+description: "每天一杯静心茶，抽取一张 ICF 专业教练觉察提问卡。支持换一杯茶与一键复制分享文案，适合微信朋友圈与 LINE 转传。"
+---
+
+<section class="daily-tea-hero">
+  <div class="container">
+    <div class="dt-badge">🍵 每日一茶 · Mind Tea Daily Card</div>
+    <h1 class="dt-heading">给自己一分钟，把一个好问题留在茶里</h1>
+    <p class="dt-sub">这里没有标准答案，也不急着改变什么。选一个让你心里微微一动的提问，陪自己坐一会儿。</p>
+  </div>
+</section>
+
+<section class="daily-tea-stage">
+  <div class="container">
+    <div class="dt-card" id="dtCard">
+      <div class="dt-card-top">
+        <span class="dt-cat" id="dtCat">情绪觉察</span>
+        <span class="dt-meta" id="dtMeta">#01 / 18</span>
+      </div>
+
+      <blockquote class="dt-question" id="dtQuestion">
+        此刻让你最用力的那件事，如果先放下「必须马上解决」，你真正想保护的是什么？
+      </blockquote>
+
+      <p class="dt-whisper" id="dtWhisper">
+        很多时候，我们的疲惫不是来自事情太难，而是同时扛着「做不好就完了」的隐形判决。先看见自己在保护什么，力量才会回来。
+      </p>
+
+      <div class="dt-related">
+        <span>📖 延伸茶话：</span>
+        <a href="/post/the-courage-to-begin-messy/" id="dtArticleLink">允许自己混乱地开始 →</a>
+      </div>
+
+      <div class="dt-actions">
+        <button type="button" class="dt-btn dt-btn-primary" id="dtDrawBtn">🍵 换一杯茶</button>
+        <button type="button" class="dt-btn dt-btn-secondary" id="dtCopyBtn">📋 一键复制分享文案</button>
+      </div>
+      <div class="dt-toast" id="dtToast" aria-live="polite"></div>
+    </div>
+
+    <div class="dt-bridge">
+      <div class="dt-bridge-text">
+        <strong>想更系统地看见自己的高压反应模式？</strong>
+        <span>花 3 分钟做一次觉察微测验，或预约一次 30 分钟探索初谈。</span>
+      </div>
+      <div class="dt-bridge-links">
+        <a href="{{ '/quiz/' | relative_url }}" class="dt-link-pill">🧭 3 分钟觉察微测验</a>
+        <a href="{{ '/about/#contact' | relative_url }}" class="dt-link-outline">☕ 预约 30 分钟探索初谈</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .daily-tea-hero {
+    padding: 3rem 0 1.5rem;
+    text-align: center;
+  }
+  .dt-badge {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(107, 138, 114, 0.12);
+    color: var(--primary-dark, #3d5a45);
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.9rem;
+  }
+  .dt-heading {
+    font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+    color: var(--text, #2c3531);
+    margin: 0 0 0.7rem;
+    line-height: 1.35;
+  }
+  .dt-sub {
+    max-width: 560px;
+    margin: 0 auto;
+    color: var(--text-muted, #5c6b63);
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+  .daily-tea-stage {
+    padding: 1rem 0 3.5rem;
+  }
+  .dt-card {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2.1rem 2rem;
+    border-radius: 18px;
+    background: var(--bg-card, #ffffff);
+    border: 1px solid rgba(107, 138, 114, 0.25);
+    box-shadow: 0 12px 32px rgba(61, 90, 69, 0.08);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .dt-card.switching {
+    opacity: 0.45;
+    transform: translateY(3px);
+  }
+  .dt-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.3rem;
+  }
+  .dt-cat {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--primary-dark, #3d5a45);
+    background: rgba(163, 184, 153, 0.2);
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+  }
+  .dt-meta {
+    font-size: 0.84rem;
+    color: var(--text-muted, #5c6b63);
+    font-variant-numeric: tabular-nums;
+  }
+  .dt-question {
+    margin: 0 0 1.25rem;
+    padding: 0.9rem 0 0.9rem 1.2rem;
+    border-left: 4px solid var(--primary, #6b8a72);
+    font-size: clamp(1.18rem, 2.2vw, 1.42rem);
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text, #2c3531);
+    background: rgba(107, 138, 114, 0.04);
+    border-radius: 0 10px 10px 0;
+  }
+  .dt-whisper {
+    margin: 0 0 1.4rem;
+    font-size: 0.97rem;
+    line-height: 1.75;
+    color: var(--text-muted, #5c6b63);
+  }
+  .dt-related {
+    font-size: 0.9rem;
+    margin-bottom: 1.6rem;
+    color: var(--text-muted, #5c6b63);
+  }
+  .dt-related a {
+    color: var(--primary-dark, #3d5a45);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(61, 90, 69, 0.45);
+  }
+  .dt-related a:hover {
+    border-bottom-style: solid;
+  }
+  .dt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+  .dt-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 0.7rem 1.35rem;
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  }
+  .dt-btn:active {
+    transform: scale(0.98);
+  }
+  .dt-btn-primary {
+    background: var(--primary, #6b8a72);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(61, 90, 69, 0.2);
+  }
+  .dt-btn-primary:hover {
+    background: var(--primary-dark, #3d5a45);
+  }
+  .dt-btn-secondary {
+    background: rgba(107, 138, 114, 0.12);
+    color: var(--primary-dark, #3d5a45);
+  }
+  .dt-btn-secondary:hover {
+    background: rgba(107, 138, 114, 0.2);
+  }
+  .dt-toast {
+    min-height: 1.3rem;
+    margin-top: 0.85rem;
+    font-size: 0.86rem;
+    color: var(--primary-dark, #3d5a45);
+    font-weight: 500;
+  }
+  .dt-bridge {
+    max-width: 680px;
+    margin: 1.6rem auto 0;
+    padding: 1.3rem 1.6rem;
+    border-radius: 14px;
+    border: 1px solid rgba(107, 138, 114, 0.2);
+    background: rgba(107, 138, 114, 0.05);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .dt-bridge-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.92rem;
+    color: var(--text, #2c3531);
+  }
+  .dt-bridge-text span {
+    font-size: 0.85rem;
+    color: var(--text-muted, #5c6b63);
+  }
+  .dt-bridge-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .dt-link-pill, .dt-link-outline {
+    padding: 0.52rem 1rem;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .dt-link-pill {
+    background: var(--primary, #6b8a72);
+    color: #fff;
+  }
+  .dt-link-outline {
+    border: 1px solid var(--primary, #6b8a72);
+    color: var(--primary-dark, #3d5a45);
+  }
+  @media (max-width: 600px) {
+    .dt-card {
+      padding: 1.5rem 1.25rem;
+    }
+    .dt-actions {
+      flex-direction: column;
+    }
+    .dt-btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  const CARDS = [
+    {
+      cat: '自我接纳',
+      q: '如果今天允许自己只做到 60 分，多出来的那 40 分精力，你想留给身体还是留给真正重要的人？',
+      w: '很多时候，我们的疲惫不是来自事情太难，而是同时扛着「必须完美」的隐形判决。先松开一格标准，呼吸才会回来。',
+      title: '不必等「不乱了」才开始：允许自己混乱地起步',
+      url: '/post/the-courage-to-begin-messy/'
+    },
+    {
+      cat: '情绪觉察',
+      q: '刚才让你胸口发紧的那句话，究竟刺痛了「现在的你」，还是勾起了过去某个想被认可的瞬间？',
+      w: '带刺的语气往往反映对方的压力，而不一定是对你价值的否定。把情绪外衣轻轻放到桌面上，你就有空间看清事实。',
+      title: '收到带刺的消息先别急着回：用旁观者视角放进中性空间',
+      url: '/post/defusing-sharp-messages-observer-dissociation/'
+    },
+    {
+      cat: '职场沟通',
+      q: '在这次「已读不回」或沉默里，你脑中自动补全的故事，有多少是事实，有多少是自己的猜测？',
+      w: '多数僵局不是某件大事造成的，而是双方都把未澄清的沉默，一层层叠加成对人品的判断。一句温和的核实，往往就能破冰。',
+      title: '坐在同一间办公室却只用 Email 冷战？拆解沉默偏见',
+      url: '/post/silent-bias-email-cold-war-office/'
+    },
+    {
+      cat: '自我边界',
+      q: '当你又想一口答应别人的请求时，如果先停三秒，身体哪个部位在说「其实我有点勉强」？',
+      w: '把所有事都扛下来，常常源自一种「不答应就会失去价值」的稀缺感。真正的可靠，是在心里留得住自己的位置。',
+      title: '为什么总想对所有事说「好」？看见背后的稀缺感',
+      url: '/post/say-yes-to-everything-scarcity-mindset/'
+    },
+    {
+      cat: '温和微步',
+      q: '把眼前那件拖了很久的大事缩成「只做 5 分钟、做到一半也可以」的小实验，第一步会是什么？',
+      w: '拖延往往不是懒惰，而是内心悄悄把「开始」和「一次性成功」绑在了一起。先动起来 5 分钟，小信心就会自己长出来。',
+      title: '拖延背后，往往藏着一个没有说出口的承诺',
+      url: '/post/the-hidden-commitment-behind-procrastination/'
+    },
+    {
+      cat: '家庭对话',
+      q: '同一句「我没事」，在你的词典里和在孩子（或伴侣）的词典里，可能分别装着什么情绪？',
+      w: '年龄与性格的差异，会让我们用同一组词语说出完全不同的意思。先听懂对方的词典，再决定怎么回应，空气就会松动。',
+      title: '别用大人的词典跟孩子说话：家庭对话里的年龄与性格落差',
+      url: '/post/different-dictionaries-under-one-roof-age-and-temperament-diversity/'
+    },
+    {
+      cat: '自我领导',
+      q: '如果不再只靠「意志力硬撑」，今天哪一段工作流程可以借由「借力他人」或「调整时间块」来减负？',
+      w: '意志力是会耗尽的电池，而结构是可以反复托住你的茶席。聪明地安排节奏，比咬牙坚持走得更远。',
+      title: '别再靠意志力硬撑：搭出真正托住你的时间与人际框架',
+      url: '/post/stop-relying-on-willpower-build-time-and-people-frameworks/'
+    },
+    {
+      cat: '事后复盘',
+      q: '那场没谈好的对话结束后，如果把「自我指责」换成一个好奇的问题，你会想问自己什么？',
+      w: '争吵后的懊恼，其实说明你在乎关系与分寸。把批判换成观察，每一次卡顿都会变成下一次的底气。',
+      title: '争吵后的自我觉察：如何停止事后反刍与自责',
+      url: '/post/post-argument-self-awareness-stop-self-blame/'
+    },
+    {
+      cat: '跨代与信任',
+      q: '在给别人建议之前，如果先多问一句「你现在更需要我听你说，还是想一起找办法」，会发生什么？',
+      w: '善意的建议如果来得太快，有时会变成对方肩上的另一份压力。先征询同意，尊重本身就是最深的连接。',
+      title: '给建议前先问一句：跨背景沟通里的信任开关',
+      url: '/post/asking-permission-before-assuming-cross-background-trust/'
+    },
+    {
+      cat: '核心信念',
+      q: '你现在深信不疑的那条「我必须……才行」，如果把它放进信念博物馆里隔着玻璃看，它还像当年那样非遵守不可吗？',
+      w: '很多旧信念当年曾经保护过我们，只是现在的你已经长大了，不需要再穿着童年的铠甲去走今天的路。',
+      title: '为什么旧信念需要一座「信念博物馆」',
+      url: '/post/why-old-beliefs-need-a-museum-of-beliefs/'
+    },
+    {
+      cat: '自我肯定',
+      q: '今天有哪些别人看不见、你自己也差点忽略的小努力，其实值得你对自己说一声「辛苦了」？',
+      w: '向外等认可很被动，学会自己给自己倒一杯热茶，心理的稳定性才会真正扎根。',
+      title: '认可的艺术与内在价值感',
+      url: '/post/the-art-of-recognition-and-inner-worth/'
+    },
+    {
+      cat: '心态松绑',
+      q: '眼下让你反复纠结的二选一里，有没有第三种「先试一小步、不必立刻定终身」的中间选项？',
+      w: '大脑在焦虑时喜欢把世界简化成「全有或全无」。给自己多留一条温和的测试路径，紧绷感就会立刻下降。',
+      title: '少一点非黑即白，多一点 ABC 微测试',
+      url: '/post/less-saying-hard-more-abc-micro-tests/'
+    }
+  ];
+
+  // Deterministic daily index based on local date
+  const now = new Date();
+  const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  let currentIndex = daySeed % CARDS.length;
+
+  const cardEl = document.getElementById('dtCard');
+  const catEl = document.getElementById('dtCat');
+  const metaEl = document.getElementById('dtMeta');
+  const qEl = document.getElementById('dtQuestion');
+  const wEl = document.getElementById('dtWhisper');
+  const linkEl = document.getElementById('dtArticleLink');
+  const toastEl = document.getElementById('dtToast');
+
+  function renderCard(idx) {
+    const item = CARDS[idx];
+    const num = String(idx + 1).padStart(2, '0');
+    const total = String(CARDS.length).padStart(2, '0');
+    catEl.textContent = item.cat;
+    metaEl.textContent = '#' + num + ' / ' + total;
+    qEl.textContent = item.q;
+    wEl.textContent = item.w;
+    linkEl.textContent = item.title + ' →';
+    linkEl.href = item.url;
+    if (window.MindTeaLang && typeof window.MindTeaLang.applyCurrent === 'function') {
+      window.MindTeaLang.applyCurrent(cardEl);
+    }
+  }
+
+  renderCard(currentIndex);
+
+  document.getElementById('dtDrawBtn').addEventListener('click', function() {
+    cardEl.classList.add('switching');
+    toastEl.textContent = '';
+    setTimeout(function() {
+      let next = Math.floor(Math.random() * CARDS.length);
+      if (next === currentIndex) next = (currentIndex + 1) % CARDS.length;
+      currentIndex = next;
+      renderCard(currentIndex);
+      cardEl.classList.remove('switching');
+    }, 160);
+  });
+
+  document.getElementById('dtCopyBtn').addEventListener('click', function() {
+    const shareText = [
+      '🍵 【心茶记 · 今日一茶】',
+      '',
+      '「' + qEl.textContent.trim() + '」',
+      '',
+      wEl.textContent.trim(),
+      '',
+      '👉 抽取你的今日觉察提问卡：https://blog.portal-coachsunny.com/daily-tea/'
+    ].join('\n');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareText).then(function() {
+        toastEl.textContent = '✅ 已复制分享文案！可直接贴到微信朋友圈或 LINE。';
+      }).catch(function() {
+        toastEl.textContent = '请手动长按上方文字复制分享。';
+      });
+    } else {
+      toastEl.textContent = '请手动选取上方提问复制分享。';
+    }
+  });
+})();
+</script>

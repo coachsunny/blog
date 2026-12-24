@@ -120,6 +120,67 @@ layout: default
       {{ content }}
     </div>
 
+    <!-- P1：文章内嵌「停下来问自己」纯本地反思笔记（localStorage 零后端） -->
+    <div class="reflection-pad" id="reflectionPad" style="margin: 2rem 0 0; padding: 1.35rem 1.5rem; border-radius: 14px; border: 1px solid rgba(107, 138, 114, 0.28); background: rgba(107, 138, 114, 0.04);">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.65rem; flex-wrap: wrap;">
+        <strong style="font-size: 1rem; color: var(--primary-dark, #3d5a45);">
+          {% if page.lang == 'en' %}🍵 Pause &amp; Reflect · Your Private Notes{% else %}🍵 停下来问自己 · 此刻的觉察笔记{% endif %}
+        </strong>
+        <span id="reflectionStatus" style="font-size: 0.8rem; color: var(--text-muted, #5c6b63);">
+          {% if page.lang == 'en' %}Saved locally in your browser only{% else %}仅暂存于你的浏览器本地，不会上传服务器{% endif %}
+        </span>
+      </div>
+      <textarea id="reflectionInput" rows="4" placeholder="{% if page.lang == 'en' %}Jot down one honest thought or micro-step after reading this...{% else %}写下此刻触动你的一句话，或你想尝试的一小步（随时可回来继续写）...{% endif %}" style="width: 100%; box-sizing: border-box; padding: 0.85rem 1rem; border-radius: 10px; border: 1px solid rgba(107, 138, 114, 0.3); background: var(--bg-card, #ffffff); color: var(--text, #2c3531); font-family: inherit; font-size: 0.94rem; line-height: 1.65; resize: vertical;"></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.6rem;">
+        <button type="button" id="reflectionCopyBtn" style="padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(107, 138, 114, 0.35); background: transparent; color: var(--primary-dark, #3d5a45); font-size: 0.82rem; cursor: pointer;">
+          {% if page.lang == 'en' %}Copy Note{% else %}复制笔记{% endif %}
+        </button>
+        <button type="button" id="reflectionClearBtn" style="padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(107, 138, 114, 0.25); background: transparent; color: var(--text-muted, #5c6b63); font-size: 0.82rem; cursor: pointer;">
+          {% if page.lang == 'en' %}Clear{% else %}清空{% endif %}
+        </button>
+      </div>
+    </div>
+    <script>
+    (function() {
+      var input = document.getElementById('reflectionInput');
+      var status = document.getElementById('reflectionStatus');
+      var copyBtn = document.getElementById('reflectionCopyBtn');
+      var clearBtn = document.getElementById('reflectionClearBtn');
+      if (!input) return;
+      var storageKey = 'mindtea_note_' + {{ page.url | jsonify }};
+      var isEn = {{ page.lang == 'en' | jsonify }};
+      try {
+        var saved = localStorage.getItem(storageKey);
+        if (saved) input.value = saved;
+      } catch (e) {}
+      input.addEventListener('input', function() {
+        try {
+          if (input.value.trim()) {
+            localStorage.setItem(storageKey, input.value);
+            status.textContent = isEn ? '✓ Saved locally' : '✓ 已自动暂存于本地';
+          } else {
+            localStorage.removeItem(storageKey);
+            status.textContent = isEn ? 'Saved locally in your browser only' : '仅暂存于你的浏览器本地，不会上传服务器';
+          }
+        } catch (e) {}
+      });
+      copyBtn.addEventListener('click', function() {
+        if (!input.value.trim()) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(input.value).then(function() {
+            status.textContent = isEn ? '✓ Copied to clipboard' : '✓ 已复制笔记';
+          });
+        }
+      });
+      clearBtn.addEventListener('click', function() {
+        if (!input.value) return;
+        input.value = '';
+        try { localStorage.removeItem(storageKey); } catch (e) {}
+        status.textContent = isEn ? 'Cleared' : '已清空';
+      });
+    })();
+    </script>
+
     {% if page.lang != 'en' %}
     <!-- 第一順位主行動（Primary CTA）：3 分鐘職場覺察微測驗 -->
     <div style="margin: 2.25rem 0 0; padding: 1.35rem 1.6rem; border-radius: 14px; border: 1.5px solid rgba(107, 138, 114, 0.45); background: linear-gradient(135deg, rgba(107, 138, 114, 0.12), rgba(107, 138, 114, 0.03)); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
