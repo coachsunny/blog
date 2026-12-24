@@ -49,7 +49,7 @@ description: 按核心主题浏览心茶记的中文专栏文章，聚焦自我�
 {% assign sorted_desc = sorted_pairs | split: "|||" | sort | reverse %}
 
 <!-- 核心标签云 (2篇以上) -->
-<section class="section" style="padding: 28px 0 16px;">
+<section class="section" id="tagCloudSection" style="padding: 28px 0 16px;">
   <div class="container">
     <div class="tag-cloud scroll-fade" id="tagCloud">
       <button type="button" class="tag tag-lg tag-filter-btn is-active" data-filter="all" style="cursor:pointer;">
@@ -101,6 +101,11 @@ description: 按核心主题浏览心茶记的中文专栏文章，聚焦自我�
 <!-- 按标签分类的文章列表 -->
 <section class="section" style="padding-top: 12px;" id="tagResultsSection">
   <div class="container">
+    <div id="tagBackBar" style="display:none; margin-bottom: 18px;">
+      <button type="button" id="tagShowAllBtn" class="tag tag-filter-btn" style="cursor:pointer; padding: 6px 14px; font-size: 0.9rem;">
+        ← 查看全部主题标签
+      </button>
+    </div>
     {% for item in sorted_desc %}
       {% if item != "" %}
         {% assign parts = item | split: ":::" %}
@@ -169,8 +174,11 @@ description: 按核心主题浏览心茶记的中文专栏文章，聚焦自我�
     const buttons = document.querySelectorAll('.tag-filter-btn');
     const sections = document.querySelectorAll('.tag-section');
     const resultsSection = document.getElementById('tagResultsSection');
+    const cloudSection = document.getElementById('tagCloudSection');
+    const backBar = document.getElementById('tagBackBar');
+    const showAllBtn = document.getElementById('tagShowAllBtn');
 
-    function applyFilter(filterId, pushHash) {
+    function applyFilter(filterId, pushHash, focusCardsOnly) {
       buttons.forEach(btn => {
         btn.classList.toggle('is-active', btn.dataset.filter === filterId);
       });
@@ -181,6 +189,15 @@ description: 按核心主题浏览心茶记的中文专栏文章，聚焦自我�
           sec.style.display = (sec.dataset.tagId === filterId) ? '' : 'none';
         }
       });
+      if (cloudSection && backBar) {
+        if (focusCardsOnly && filterId !== 'all') {
+          cloudSection.style.display = 'none';
+          backBar.style.display = 'block';
+        } else {
+          cloudSection.style.display = '';
+          backBar.style.display = 'none';
+        }
+      }
       if (pushHash) {
         const activeBtn = Array.from(buttons).find(b => b.dataset.filter === filterId);
         if (filterId === 'all') {
@@ -192,18 +209,25 @@ description: 按核心主题浏览心茶记的中文专栏文章，聚焦自我�
     }
 
     buttons.forEach(btn => {
+      if (btn.id === 'tagShowAllBtn') return;
       btn.addEventListener('click', function () {
-        applyFilter(this.dataset.filter, true);
+        applyFilter(this.dataset.filter, true, false);
         if (this.dataset.filter !== 'all' && resultsSection) {
           resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       });
     });
 
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', function () {
+        applyFilter('all', true, false);
+      });
+    }
+
     if (window.location.hash) {
       const targetName = decodeURIComponent(window.location.hash.slice(1)).replace(/^tag-/, '');
       const matched = Array.from(buttons).find(b => b.dataset.tagName === targetName || b.dataset.filter === window.location.hash.slice(1));
-      if (matched) applyFilter(matched.dataset.filter, false);
+      if (matched) applyFilter(matched.dataset.filter, false, true);
     }
   })();
 </script>
