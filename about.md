@@ -278,13 +278,53 @@ description: 关于《心茶記》(心茶记 Mind Tea Journal) 与作者 Sunny �
   </div>
 </section>
 
-<!-- 结语 -->
-<section class="closing-section">
+<!-- 远距陪跑实绩与合作边界 -->
+<section class="section">
   <div class="container">
-    <h2 class="closing-title scroll-fade">想和我聊聊？</h2>
+    <div class="section-header scroll-fade">
+      <p class="section-eyebrow">Coaching Reach & Fit</p>
+      <h2 class="section-title">线上陪跑实绩与适合对象</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="about-bio scroll-fade" style="max-width: 820px; margin: 0 auto;">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <img src="{{ '/assets/img/student-distribution-2026.jpg' | relative_url }}" alt="Sunny 教练学员分布图：横跨两岸 12 省市" style="width: 100%; max-width: 720px; border-radius: 14px; border: 1px solid rgba(107, 138, 114, 0.25); box-shadow: 0 8px 24px rgba(0,0,0,0.05);" />
+        <p style="font-size: 0.88rem; color: var(--text-muted, #5c6b63); margin-top: 0.65rem;">
+          线上 1 对 1 教练陪跑不受城市限制（图为 2026 年第一季阶段统计，横跨两岸 12 省市共 25 位学员，持续累积中）。
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+        <div style="padding: 1.25rem 1.4rem; border-radius: 12px; border: 1px solid rgba(107, 138, 114, 0.28); background: rgba(107, 138, 114, 0.05);">
+          <h3 style="margin-top: 0; color: var(--primary-dark, #3d5a45); font-size: 1.05rem;">✅ 适合与我同行的人</h3>
+          <ul style="margin-bottom: 0; padding-left: 1.2rem; line-height: 1.75; font-size: 0.95rem;">
+            <li>想看清自身行为与沟通盲区的管理者、职场人</li>
+            <li>陷入重复情绪内耗、知道道理却做不到的人</li>
+            <li>希望改善亲子或亲密关系对话品质的父母与伴侣</li>
+            <li>愿意通过全线上 1 对 1 深度对话持续练习的伙伴</li>
+          </ul>
+        </div>
+        <div style="padding: 1.25rem 1.4rem; border-radius: 12px; border: 1px solid rgba(160, 120, 100, 0.28); background: rgba(160, 120, 100, 0.04);">
+          <h3 style="margin-top: 0; color: #6e4f42; font-size: 1.05rem;">⚠️ 暂时不适合的情况</h3>
+          <ul style="margin-bottom: 0; padding-left: 1.2rem; line-height: 1.75; font-size: 0.95rem;">
+            <li>需要心理治疗或精神科医疗介入的议题（教练非医疗替代）</li>
+            <li>只想寻找“3 分钟搞定别人”的速效话术技巧</li>
+            <li>期望教练直接给标准答案或替你做人生决定</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 结语 -->
+<section class="closing-section" id="contact">
+  <div class="container">
+    <h2 class="closing-title scroll-fade">想预约一次免费探索初谈？</h2>
     <p class="closing-text scroll-fade">
-      如果你对教练工作感兴趣，或者只是想打个招呼，<br/>
-      欢迎随时通过微信、LINE 或邮件与我联系（添加时请备注「心茶记」）。
+      如果你不确定教练是否适合现在的你，可以先加微信或 LINE，备注 <strong>「体验」</strong>，<br/>
+      预约一次 <strong>30 分钟免费线上探索初谈</strong>——我们会聊聊你现在的处境，以及教练是否能帮到你；不合适我会直接告诉你。
     </p>
     <div class="scroll-fade" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; margin-top: 1.75rem; align-items: stretch;">
       <div style="background: rgba(107, 138, 114, 0.06); border: 1px solid rgba(107, 138, 114, 0.22); border-radius: 14px; padding: 1.25rem 1.5rem; text-align: center; min-width: 190px;">
