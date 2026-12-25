@@ -1,0 +1,287 @@
+---
+layout: default
+title: "2027 隐形承诺与拖延盲区微测验（1 月新版预览） | 心茶记"
+permalink: /quiz-jan-preview/
+description: "花 3 分钟回答 5 个真实职场与生活情境，看见新年计划背后那股暗中拉住你的隐形承诺，并获取专属心茶记深度文章推荐。"
+---
+
+<section class="quiz-section" style="padding: 3.5rem 0 5rem;">
+  <div class="container" style="max-width: 760px;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+      <span style="display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(107, 138, 114, 0.12); color: var(--primary-dark, #3d5a45); font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem;">
+        🍵 心茶记 · 2027 年 1 月互动微测验（预览版）
+      </span>
+      <h1 style="font-family: var(--font-serif, serif); font-size: clamp(1.6rem, 3.5vw, 2.2rem); color: var(--text, #2c3531); line-height: 1.35; margin-bottom: 0.85rem;">
+        新年计划总在第 3 周卡住？<br/>测出你潜意识里的「隐形承诺」
+      </h1>
+      <p style="color: var(--text-muted, #5c6b63); font-size: 1rem; line-height: 1.7;">
+        很多时候不是你不努力，而是潜意识同时承诺了另一件相反的事。<br/>
+        花 3 分钟选出最贴近直觉的 5 个反应，看清真正拉住你行动的能量流向。
+      </p>
+    </div>
+
+    <!-- 测验进度条 -->
+    <div id="quizProgressWrap" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted, #5c6b63); margin-bottom: 6px;">
+        <span id="quizStepText">第 1 / 5 题</span>
+        <span id="quizPercentText">20%</span>
+      </div>
+      <div style="height: 6px; background: rgba(107, 138, 114, 0.15); border-radius: 999px; overflow: hidden;">
+        <div id="quizProgressBar" style="width: 20%; height: 100%; background: var(--primary, #6b8a72); border-radius: 999px; transition: width 0.3s ease;"></div>
+      </div>
+    </div>
+
+    <!-- 题目容器 -->
+    <div id="quizCard" style="background: var(--surface, #ffffff); border: 1px solid rgba(107, 138, 114, 0.22); border-radius: 18px; padding: 2rem; box-shadow: 0 10px 30px rgba(44, 53, 49, 0.05);">
+      <h2 id="quizQuestion" style="font-size: 1.25rem; line-height: 1.6; color: var(--text, #2c3531); margin-bottom: 1.5rem; font-weight: 600;"></h2>
+      <div id="quizOptions" style="display: flex; flex-direction: column; gap: 0.85rem;"></div>
+    </div>
+
+    <!-- 结果容器 -->
+    <div id="quizResult" style="display: none; background: var(--surface, #ffffff); border: 1px solid rgba(107, 138, 114, 0.28); border-radius: 18px; padding: 2.25rem; box-shadow: 0 12px 35px rgba(44, 53, 49, 0.06);">
+      <div style="display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(107, 138, 114, 0.14); color: var(--primary-dark, #3d5a45); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.75rem;">
+        你的行动阻滞与隐形承诺画像
+      </div>
+      <h2 id="resTitle" style="font-family: var(--font-serif, serif); font-size: 1.65rem; color: var(--primary-dark, #3d5a45); margin-bottom: 1rem;"></h2>
+      <p id="resDesc" style="font-size: 1.02rem; line-height: 1.8; color: var(--text, #2c3531); margin-bottom: 1.5rem;"></p>
+
+      <blockquote style="margin: 1.5rem 0; padding: 1.15rem 1.4rem; border-left: 4px solid var(--primary, #6b8a72); background: rgba(107, 138, 114, 0.07); border-radius: 0 10px 10px 0;">
+        <div style="font-weight: 600; color: var(--primary-dark, #3d5a45); margin-bottom: 0.4rem;">🌿 Sunny 教练留给你的一句觉察提问：</div>
+        <div id="resQuestion" style="font-size: 1rem; line-height: 1.7; color: var(--text, #2c3531);"></div>
+      </blockquote>
+
+      <div style="margin-top: 1.8rem;">
+        <div style="font-weight: 600; font-size: 1rem; color: var(--primary-dark, #3d5a45); margin-bottom: 0.85rem;">
+          🍵 为你精准沏好的两篇《心茶记》深度阅读：
+        </div>
+        <div id="resArticles" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+      </div>
+
+      <p style="font-size: 0.82rem; color: var(--text-muted, #5c6b63); margin-top: 1rem; margin-bottom: 1.25rem;">
+        ※ 说明：本测验为自我觉察探索工具，仅用于梳理日常行动阻滞与承诺惯性，并非心理医疗诊断。
+      </p>
+
+      <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px dashed rgba(107, 138, 114, 0.3); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+        <div style="font-size: 0.92rem; color: var(--text-muted, #5c6b63); line-height: 1.6; max-width: 520px;">
+          不确定如何把「我试试」变成真正托住你的行动框架？欢迎添加个人微信（<strong>Sunny196208</strong>）或 LINE，备注 <strong>「心茶记测验＋你的类型」</strong>，预约一次 <strong>30 分钟免费探索初谈</strong>。
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="button" onclick="restartJanQuiz()" style="padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(107, 138, 114, 0.4); background: transparent; color: var(--primary-dark, #3d5a45); cursor: pointer; font-weight: 500;">
+            重新测验
+          </button>
+          <a href="{{ '/about/#contact' | relative_url }}" style="padding: 9px 20px; border-radius: 999px; background: var(--primary, #6b8a72); color: #fff; text-decoration: none; font-weight: 500;">
+            预约 30 分钟免费初谈
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .quiz-opt-btn {
+    text-align: left;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid rgba(107, 138, 114, 0.25);
+    background: rgba(107, 138, 114, 0.03);
+    color: var(--text, #2c3531);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+  .quiz-opt-btn:hover {
+    border-color: var(--primary, #6b8a72);
+    background: rgba(107, 138, 114, 0.1);
+    transform: translateY(-1px);
+  }
+  .quiz-article-link {
+    display: block;
+    padding: 0.95rem 1.2rem;
+    border-radius: 10px;
+    border: 1px solid rgba(107, 138, 114, 0.25);
+    background: rgba(107, 138, 114, 0.05);
+    color: var(--text, #2c3531);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s ease;
+  }
+  .quiz-article-link:hover {
+    background: rgba(107, 138, 114, 0.12);
+  }
+</style>
+
+<script>
+  (function() {
+    const QUESTIONS = [
+      {
+        q: "1. 周一早上刚列好本周核心目标，同事或主管突然临时插进一项「顺手帮一下」的新任务，你的第一直觉是？",
+        options: [
+          { text: "怕错过机会或让人失望，先一口答应「没问题」，晚上再自己加班硬扛", type: "scarcity" },
+          { text: "虽然有点烦，但觉得「自己做比较快」，默默把原本不擅长的琐事也揽下来", type: "lone_hero" },
+          { text: "心里暗暗松了一口气：太好了，终于有正当理由先不用面对那个难啃的主目标", type: "comfort" },
+          { text: "立刻重排精密的时间表，要求自己两件事都要做到 100 分，结果中午就开始焦虑", type: "willpower" }
+        ]
+      },
+      {
+        q: "2. 周六原本计划好要推进一个重要个人项目（或学习计划），结果却在沙发上滑手机看剧过了一下午，你事后的想法是？",
+        options: [
+          { text: "这周对别人承诺了太多事，精力早被掏空，只有刷手机时才不用对谁负责", type: "scarcity" },
+          { text: "一想到项目里某个不擅长的技术/细节卡关就头痛，下意识把启动时间一拖再拖", type: "lone_hero" },
+          { text: "心里其实隐约怀疑「这件事就算做成了，好像也不是我真正想要的」", type: "comfort" },
+          { text: "强烈自责「我怎么又没自律、又破功了」，发誓明天要更严格逼自己", type: "willpower" }
+        ]
+      },
+      {
+        q: "3. 推进某件事时，在某个不核心的环节卡住了整整两周，你最常出现的状态是？",
+        options: [
+          { text: "因为同时开了五六条战线，每一条都想兼顾，结果哪一条都没有真正收口", type: "scarcity" },
+          { text: "明知找人协作或外包更快，却觉得「应该靠自己全部搞定」而死磕到底", type: "lone_hero" },
+          { text: "只要还停在「准备期 / 卡关中」，就不用接受外界或自己的真实检验", type: "comfort" },
+          { text: "觉得自己「还没准备好」，打算等情绪更稳、状态不乱了再一口气做完", type: "willpower" }
+        ]
+      },
+      {
+        q: "4. 新年计划实行动到第 3 周不小心中断了两天，你最容易出现的念头是？",
+        options: [
+          { text: "「最近人情和杂事实在太多了，等忙完这阵子再说吧」", type: "scarcity" },
+          { text: "「可能是我能力还不够，得再多报一门课、多学一套工具才行」", type: "lone_hero" },
+          { text: "「其实维持现状也还过得去，何必把自己逼得这么累」", type: "comfort" },
+          { text: "「全毁了！既然没能保持连续纪录，干脆下个月再重新开始」", type: "willpower" }
+        ]
+      },
+      {
+        q: "5. 好不容易完成一个阶段性目标后，你习惯怎么对待自己？",
+        options: [
+          { text: "立刻接下一个新请求，深怕一停下来就会被遗忘或失去价值", type: "scarcity" },
+          { text: "只盯着过程中「哪一格还没做到最好」，很少肯定自己已经走过的路", type: "lone_hero" },
+          { text: "松一口气退回熟悉的安全区，很快又把下一次突破无限延后", type: "comfort" },
+          { text: "把标准再往上拉一格，告诉自己「这只是基本盘，不值得庆祝」", type: "willpower" }
+        ]
+      }
+    ];
+
+    const RESULTS = {
+      scarcity: {
+        title: "「什么都答应的匮乏老好人型」",
+        desc: "你并不是没有行动力，而是把宝贵的注意力「平均分配给了所有人的期待」。背后往往藏着一份匮乏感：担心说不就会失去机会或关系。当你对一切都做出承诺时，真正重要的那件事反而失去了能量。",
+        question: "如果本周只允许你对一件「其实不重要」的请求温和说不，把省下来的两小时还给自己，你想拿来推进哪件真正重要的小事？",
+        articles: [
+          { title: "什么都答应的职场老好人，其实正活在「对一切都承诺」的匮乏心态里", url: "/post/say-yes-to-everything-scarcity-mindset/" },
+          { title: "总有人在会议里悄悄接住一切：谈「过度负责」的隐形代价与松手练习", url: "/post/the-quiet-cost-of-being-the-one-who-always-holds-it-together/" }
+        ]
+      },
+      lone_hero: {
+        title: "「硬扛非优势任务的孤勇者型」",
+        desc: "你的大方向与责任感都没问题，真正消耗你的是「把时间押在自己不擅长也不热爱的环节上」。就像明明擅长内容与战略，却和自己死磕排版或技术细节，最后用光了所有意志力。",
+        question: "在目前卡住的那个项目里，哪一段其实属于你的「非优势任务」？如果允许自己借力他人或换个做法，第一步可以怎么松手？",
+        articles: [
+          { title: "大方向没错，却总在某个环节卡死？Amy 与 George 的「非优势任务委派」启示", url: "/post/commitment-vs-trying-delegate-non-strength-tasks/" },
+          { title: "所谓「建设性批评」，为什么越听越没建设性？修补短板，不如放大你的不可替代", url: "/post/constructive-criticism-amplify-strengths-not-fix-weaknesses/" }
+        ]
+      },
+      comfort: {
+        title: "「忠实守护舒适区的隐形拖延型」",
+        desc: "拖延往往不是懒惰，而是一个非常忠诚的保护机制——你的潜意识其实对「避免失败评价」或「不愿为别人的目标卖命」做出了更真实的承诺。看懂这份反向承诺，才不用一直骂自己。",
+        question: "当你又想拖延或刷手机时，如果停下来问一句「我此刻其实在保护自己逃开什么」，你会看见什么真实答案？",
+        articles: [
+          { title: "周六躺在沙发上看电视：看懂拖延背后的「无意识真实承诺」", url: "/post/the-hidden-commitment-behind-procrastination/" },
+          { title: "就像你已经做到了：用「As-If」框架，绕过那句「我不确定」", url: "/post/as-if-framework-bypass-self-doubt/" }
+        ]
+      },
+      willpower: {
+        title: "「只靠意志力硬撑的完美主义型」",
+        desc: "你习惯用高标准和纯粹的意志力要求自己，一旦遇到忙碌或疲惫破功，就瞬间陷入「全有或全无」的自我苛责。其实意志力是会耗尽的电池，你需要的是能托住你的「时间与人际框架」，而不是更狠地鞭策自己。",
+        question: "如果把「必须一口气做到满分」换成「先做 5 分钟、允许混乱起步的小实验」，今天你最愿意启动哪一小步？",
+        articles: [
+          { title: "高管也戒不掉的抱怨习惯：用「时间与人际框架」取代苦撑意志力", url: "/post/stop-relying-on-willpower-build-time-and-people-frameworks/" },
+          { title: "少说「这真的好难」，多做「A/B/C 微调测试」：链接卡关时的行动转向", url: "/post/less-saying-hard-more-abc-micro-tests/" }
+        ]
+      }
+    };
+
+    let currentIdx = 0;
+    const scores = { scarcity: 0, lone_hero: 0, comfort: 0, willpower: 0 };
+
+    const qEl = document.getElementById('quizQuestion');
+    const optsEl = document.getElementById('quizOptions');
+    const stepText = document.getElementById('quizStepText');
+    const percentText = document.getElementById('quizPercentText');
+    const barEl = document.getElementById('quizProgressBar');
+    const cardEl = document.getElementById('quizCard');
+    const progressWrap = document.getElementById('quizProgressWrap');
+    const resultEl = document.getElementById('quizResult');
+
+    function renderQuestion() {
+      const item = QUESTIONS[currentIdx];
+      const pct = Math.round(((currentIdx + 1) / QUESTIONS.length) * 100);
+      stepText.textContent = `第 ${currentIdx + 1} / ${QUESTIONS.length} 题`;
+      percentText.textContent = `${pct}%`;
+      barEl.style.width = `${pct}%`;
+      qEl.textContent = item.q;
+      optsEl.innerHTML = '';
+
+      item.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          scores[opt.type]++;
+          currentIdx++;
+          if (currentIdx < QUESTIONS.length) {
+            renderQuestion();
+          } else {
+            showResult();
+          }
+        };
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function showResult() {
+      cardEl.style.display = 'none';
+      progressWrap.style.display = 'none';
+      resultEl.style.display = 'block';
+
+      const winner = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+      const data = RESULTS[winner];
+      document.getElementById('resTitle').textContent = data.title;
+      document.getElementById('resDesc').textContent = data.desc;
+      document.getElementById('resQuestion').textContent = data.question;
+
+      const artWrap = document.getElementById('resArticles');
+      artWrap.innerHTML = '';
+      data.articles.forEach(a => {
+        const link = document.createElement('a');
+        link.href = a.url;
+        link.className = 'quiz-article-link';
+        link.textContent = `→ ${a.title}`;
+        artWrap.appendChild(link);
+      });
+
+      if (typeof gtag === 'function') {
+        gtag('event', 'quiz_complete', {
+          event_category: 'engagement',
+          event_label: 'jan_2027_' + winner
+        });
+      }
+    }
+
+    window.restartJanQuiz = function() {
+      currentIdx = 0;
+      scores.scarcity = 0;
+      scores.lone_hero = 0;
+      scores.comfort = 0;
+      scores.willpower = 0;
+      resultEl.style.display = 'none';
+      cardEl.style.display = 'block';
+      progressWrap.style.display = 'block';
+      renderQuestion();
+    };
+
+    renderQuestion();
+  })();
+</script>
