@@ -60,6 +60,8 @@ nav:
     url: /quiz/
   - title: 每日一茶
     url: /daily-tea/
+  - title: 图卡觉察
+    url: /cards/
   - title: 标签
     url: /tags/
   - title: 关于

@@ -1,0 +1,823 @@
+---
+layout: default
+title: "视觉隐喻图卡 · 三合一教练互动专区"
+permalink: /cards/
+description: "36 张 Sunny 教练原创自然摄影图卡，结合 ICF 专业教练提问，提供「单张盲抽」、「图卡×文字卡双卡碰撞」与「三张牌微教练流程」三种互动觉察模式。"
+---
+
+<section class="cards-hero">
+  <div class="container">
+    <div class="cards-badge">🖼️ 心茶记 · 视觉隐喻图卡专区（36 张原创摄影）</div>
+    <h1 class="cards-title">绕过大脑的理性防卫，让画面替你说出心里的话</h1>
+    <div class="cards-intro-box">
+      <p>
+        在专业教练对话里，我们常常遇到「道理我都懂，但就是卡在原地」的时刻。这是因为语言思考很容易启动习惯性的防卫与标准答案。
+      </p>
+      <p>
+        <strong>图像隐喻（Visual Metaphor）</strong>则像一面安静的镜子——这 36 张无字图卡全部来自 Sunny 教练日常行走自然与生活的实拍。同一张照片，不同心境的人会看见完全不同的细节；你第一眼注意到的光影、边缘或姿态，往往正是潜意识想提醒你的线索。
+      </p>
+      <p class="cards-disclaimer">
+        ※ 本专区为 ICF 专业教练自我觉察练习工具，非心理治疗或医疗诊断。所有反思笔记仅保存在你的浏览器本地，不会上传服务器。
+      </p>
+    </div>
+
+    <!-- 三种互动模式选择器 -->
+    <div class="mode-selector" role="tablist" aria-label="选择图卡互动模式">
+      <button type="button" class="mode-tab active" data-mode="single" role="tab" aria-selected="true">
+        <span class="mode-tab-icon">🎴</span>
+        <span class="mode-tab-text">
+          <strong>模式一 · 单张盲抽</strong>
+          <small>翻一张图卡 × 专属投射提问</small>
+        </span>
+      </button>
+      <button type="button" class="mode-tab" data-mode="dual" role="tab" aria-selected="false">
+        <span class="mode-tab-icon">⚡</span>
+        <span class="mode-tab-text">
+          <strong>模式二 · 双卡碰撞</strong>
+          <small>视觉图卡 × 觉察文字卡</small>
+        </span>
+      </button>
+      <button type="button" class="mode-tab" data-mode="three" role="tab" aria-selected="false">
+        <span class="mode-tab-icon">🧭</span>
+        <span class="mode-tab-text">
+          <strong>模式三 · 三张牌微教练</strong>
+          <small>卡点 → 隐形资源 → 下一步微步</small>
+        </span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="cards-stage">
+  <div class="container">
+
+    <!-- 模式一：单张盲抽 × 投射提问 -->
+    <div class="mode-panel active" id="panel-single">
+      <div class="single-layout">
+        <div class="flip-card-wrap">
+          <div class="flip-card" id="singleFlipCard" tabindex="0" role="button" aria-label="点击翻开今日图卡">
+            <div class="flip-face flip-back">
+              <div class="back-ornament">🍵</div>
+              <div class="back-title">心茶记 · 视觉图卡</div>
+              <div class="back-hint">轻点翻牌，看看今天哪一幕会遇见你</div>
+            </div>
+            <div class="flip-face flip-front">
+              <img id="singleCardImg" src="{{ '/assets/coaching_cards/card_01.jpg' | relative_url }}" alt="视觉隐喻图卡" loading="lazy" />
+              <div class="front-caption" id="singleCardTag">#01 · 蜕变与旧壳</div>
+            </div>
+          </div>
+          <div class="single-btn-row">
+            <button type="button" class="c-btn c-btn-primary" id="singleDrawBtn">🎴 抽下一张图卡</button>
+          </div>
+        </div>
+
+        <div class="single-guide">
+          <div class="guide-label">🌿 教练投射提问</div>
+          <h2 class="guide-title" id="singleCardTheme">先静静看着画面 10 秒，先不急着找意义</h2>
+          <p class="guide-prompt" id="singleCardPrompt">
+            点击左侧牌面翻开你的第一张图卡。翻开后，留意第一眼最吸引你的光影、角落或线条。
+          </p>
+          <div class="guide-universal">
+            <strong>通用三问（自由挑一题回答即可）：</strong>
+            <ul>
+              <li>这张画面里，哪一个小细节让你觉得「有点像现在的我」？</li>
+              <li>如果帮这张照片取一个属于你此刻的名字，你会叫它什么？</li>
+              <li>画面里有没有什么东西，是你平时在忙碌中容易忽略的？</li>
+            </ul>
+          </div>
+          <div class="card-note-box">
+            <div class="note-head">
+              <strong>📝 我的此刻联想（仅存本地）</strong>
+              <span id="singleNoteStatus">自动暂存</span>
+            </div>
+            <textarea id="singleNoteInput" rows="3" placeholder="写下你看见的画面线索或一句话联想..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模式二：图卡 × 文字卡（双卡碰撞） -->
+    <div class="mode-panel" id="panel-dual">
+      <div class="dual-intro">
+        左边的「实拍画面」与右边的「教练提问」随机相遇。试着把两张看似无关的卡片放在一起，看看它们替你的现状照出了什么新角度。
+      </div>
+      <div class="dual-grid">
+        <div class="dual-col">
+          <div class="dual-col-label">① 视觉隐喻图卡</div>
+          <div class="dual-img-frame">
+            <img id="dualCardImg" src="{{ '/assets/coaching_cards/card_02.jpg' | relative_url }}" alt="视觉隐喻图卡" loading="lazy" />
+          </div>
+          <div class="dual-img-tag" id="dualCardTag">#02 · 过渡与桥梁</div>
+          <button type="button" class="c-btn c-btn-secondary" id="dualRedrawImg">🖼️ 换一张图卡</button>
+        </div>
+
+        <div class="dual-col dual-text-col">
+          <div class="dual-col-label">② 觉察文字卡</div>
+          <div class="dual-text-card">
+            <div class="dt-mini-cat" id="dualTextCat">情绪觉察</div>
+            <blockquote id="dualTextQ">刚才让你胸口发紧的那句话，究竟刺痛了「现在的你」，还是勾起了过去某个想被认可的瞬间？</blockquote>
+            <p id="dualTextW">把情绪外衣轻轻放到桌面上，你就有空间看清事实。</p>
+          </div>
+          <button type="button" class="c-btn c-btn-secondary" id="dualRedrawText">📝 换一张文字卡</button>
+        </div>
+      </div>
+      <div class="dual-center-actions">
+        <button type="button" class="c-btn c-btn-primary" id="dualRedrawBoth">⚡ 同时重抽双卡碰撞</button>
+      </div>
+    </div>
+
+    <!-- 模式三：三张牌微教练流程 -->
+    <div class="mode-panel" id="panel-three">
+      <div class="three-intro">
+        依次点击翻开下面三张牌，完成一次 3 分钟的自我教练梳理。完成后可一键复制整份记录，带着它来预约 30 分钟探索初谈。
+      </div>
+      <div class="three-grid">
+        <div class="three-slot" data-slot="0">
+          <div class="slot-badge">第一张 · 此刻的卡点</div>
+          <div class="slot-card" id="threeCard0" tabindex="0" role="button">
+            <div class="slot-back">
+              <span>🍵</span>
+              <strong>点击翻开第一张</strong>
+              <small>看见你现在正扛着什么</small>
+            </div>
+            <div class="slot-front">
+              <img id="threeImg0" src="" alt="第一张图卡" />
+              <div class="slot-tag" id="threeTag0"></div>
+            </div>
+          </div>
+          <div class="slot-q" id="threeQ0">翻牌后，思考：这张画面如何呼应你最近最用力、最消耗的一件事？</div>
+          <textarea class="slot-note" id="threeNote0" rows="2" placeholder="写下关于「卡点」的看见..."></textarea>
+        </div>
+
+        <div class="three-slot" data-slot="1">
+          <div class="slot-badge">第二张 · 忽略的资源</div>
+          <div class="slot-card" id="threeCard1" tabindex="0" role="button">
+            <div class="slot-back">
+              <span>🌿</span>
+              <strong>点击翻开第二张</strong>
+              <small>看见你其实拥有的支撑</small>
+            </div>
+            <div class="slot-front">
+              <img id="threeImg1" src="" alt="第二张图卡" />
+              <div class="slot-tag" id="threeTag1"></div>
+            </div>
+          </div>
+          <div class="slot-q" id="threeQ1">翻牌后，思考：画面里哪股安静的力量，提醒了你其实早已拥有某种资源或经验？</div>
+          <textarea class="slot-note" id="threeNote1" rows="2" placeholder="写下关于「资源」的看见..."></textarea>
+        </div>
+
+        <div class="three-slot" data-slot="2">
+          <div class="slot-badge">第三张 · 下一步微步</div>
+          <div class="slot-card" id="threeCard2" tabindex="0" role="button">
+            <div class="slot-back">
+              <span>☀️</span>
+              <strong>点击翻开第三张</strong>
+              <small>看见最小、最温和的行动</small>
+            </div>
+            <div class="slot-front">
+              <img id="threeImg2" src="" alt="第三张图卡" />
+              <div class="slot-tag" id="threeTag2"></div>
+            </div>
+          </div>
+          <div class="slot-q" id="threeQ2">翻牌后，思考：如果明天只做一件 5 分钟的小微步，这张图在邀请你往哪走？</div>
+          <textarea class="slot-note" id="threeNote2" rows="2" placeholder="写下你的「下一步微步」..."></textarea>
+        </div>
+      </div>
+
+      <div class="three-actions">
+        <button type="button" class="c-btn c-btn-secondary" id="threeResetBtn">🔄 重新洗牌抽三张</button>
+        <button type="button" class="c-btn c-btn-primary" id="threeCopyBtn">📋 复制三张牌反思记录</button>
+      </div>
+      <div class="three-toast" id="threeToast" aria-live="polite"></div>
+    </div>
+
+    <!-- 底部转化 CTA：连接真人教练 Sunny -->
+    <div class="cards-cta-bridge">
+      <div>
+        <strong>✨ 看完图卡有了触动，想找人把这些线索理成行动？</strong>
+        <span>欢迎带着你抽到的图卡编号或反思笔记，预约 Sunny 教练 30 分钟免费探索初谈。</span>
+      </div>
+      <div class="cards-cta-btns">
+        <a href="{{ '/about/#contact' | relative_url }}" class="c-cta-primary">☕ 预约 30 分钟探索初谈</a>
+        <a href="{{ '/daily-tea/' | relative_url }}" class="c-cta-outline">🍵 每日一茶提问卡</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .cards-hero {
+    padding: 2.8rem 0 1.4rem;
+    text-align: center;
+  }
+  .cards-badge {
+    display: inline-block;
+    padding: 0.35rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(107, 138, 114, 0.12);
+    color: var(--primary-dark, #3d5a45);
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.85rem;
+  }
+  .cards-title {
+    font-size: clamp(1.5rem, 3.1vw, 2.15rem);
+    color: var(--text, #2c3531);
+    margin: 0 0 1.1rem;
+    line-height: 1.35;
+  }
+  .cards-intro-box {
+    max-width: 760px;
+    margin: 0 auto 1.8rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 14px;
+    background: rgba(107, 138, 114, 0.05);
+    border: 1px solid rgba(107, 138, 114, 0.18);
+    text-align: left;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--text-muted, #5c6b63);
+  }
+  .cards-intro-box p { margin: 0 0 0.7rem; }
+  .cards-intro-box p:last-child { margin-bottom: 0; }
+  .cards-disclaimer {
+    font-size: 0.83rem;
+    opacity: 0.9;
+  }
+  .mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .mode-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    border: 1.5px solid rgba(107, 138, 114, 0.25);
+    background: var(--bg-card, #ffffff);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+  }
+  .mode-tab:hover {
+    border-color: var(--primary, #6b8a72);
+    transform: translateY(-1px);
+  }
+  .mode-tab.active {
+    border-color: var(--primary, #6b8a72);
+    background: rgba(107, 138, 114, 0.1);
+    box-shadow: 0 6px 18px rgba(61, 90, 69, 0.12);
+  }
+  .mode-tab-icon { font-size: 1.55rem; }
+  .mode-tab-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .mode-tab-text strong {
+    font-size: 0.95rem;
+    color: var(--text, #2c3531);
+  }
+  .mode-tab-text small {
+    font-size: 0.8rem;
+    color: var(--text-muted, #5c6b63);
+  }
+  .cards-stage { padding: 1.2rem 0 3.5rem; }
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  /* Mode 1: Single Card */
+  .single-layout {
+    max-width: 880px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  .flip-card-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .flip-card {
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 3 / 4;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+    border: 1px solid rgba(107, 138, 114, 0.3);
+  }
+  .flip-back {
+    background: linear-gradient(155deg, #3d5a45 0%, #6b8a72 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .back-ornament { font-size: 2.6rem; margin-bottom: 0.75rem; }
+  .back-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .back-hint { font-size: 0.88rem; opacity: 0.9; line-height: 1.5; }
+  .flip-front {
+    transform: rotateY(180deg);
+    background: #1f2622;
+  }
+  .flip-front img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .front-caption {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 0.6rem 0.9rem;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .single-guide {
+    background: var(--bg-card, #fff);
+    border: 1px solid rgba(107, 138, 114, 0.22);
+    border-radius: 16px;
+    padding: 1.6rem;
+  }
+  .guide-label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--primary-dark, #3d5a45);
+    margin-bottom: 0.45rem;
+  }
+  .guide-title {
+    font-size: 1.25rem;
+    margin: 0 0 0.75rem;
+    color: var(--text, #2c3531);
+  }
+  .guide-prompt {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: var(--text, #2c3531);
+    padding: 0.8rem 1rem;
+    border-left: 4px solid var(--primary, #6b8a72);
+    background: rgba(107, 138, 114, 0.06);
+    border-radius: 0 10px 10px 0;
+    margin: 0 0 1rem;
+  }
+  .guide-universal {
+    font-size: 0.9rem;
+    color: var(--text-muted, #5c6b63);
+    margin-bottom: 1.1rem;
+  }
+  .guide-universal ul { margin: 0.4rem 0 0 1.2rem; padding: 0; line-height: 1.7; }
+  .card-note-box {
+    border-top: 1px dashed rgba(107, 138, 114, 0.3);
+    padding-top: 0.9rem;
+  }
+  .note-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--primary-dark, #3d5a45);
+    margin-bottom: 0.45rem;
+  }
+  .card-note-box textarea, .slot-note {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(107, 138, 114, 0.3);
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  /* Mode 2: Dual Collision */
+  .dual-intro, .three-intro {
+    max-width: 760px;
+    margin: 0 auto 1.4rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--text-muted, #5c6b63);
+    line-height: 1.65;
+  }
+  .dual-grid {
+    max-width: 860px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .dual-col {
+    background: var(--bg-card, #fff);
+    border: 1px solid rgba(107, 138, 114, 0.22);
+    border-radius: 16px;
+    padding: 1.3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .dual-col-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--primary-dark, #3d5a45);
+  }
+  .dual-img-frame {
+    width: 100%;
+    max-width: 270px;
+    aspect-ratio: 3 / 4;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  }
+  .dual-img-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dual-img-tag { font-size: 0.88rem; font-weight: 600; color: var(--text, #2c3531); }
+  .dual-text-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.2rem;
+    border-radius: 12px;
+    background: rgba(107, 138, 114, 0.05);
+    border: 1px solid rgba(107, 138, 114, 0.16);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .dt-mini-cat {
+    align-self: flex-start;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(163, 184, 153, 0.25);
+    color: var(--primary-dark, #3d5a45);
+    margin-bottom: 0.8rem;
+  }
+  .dual-text-card blockquote {
+    margin: 0 0 0.8rem;
+    padding-left: 0.9rem;
+    border-left: 3px solid var(--primary, #6b8a72);
+    font-size: 1.06rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text, #2c3531);
+  }
+  .dual-text-card p { margin: 0; font-size: 0.9rem; color: var(--text-muted, #5c6b63); line-height: 1.65; }
+  .dual-center-actions, .three-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 1.4rem;
+  }
+
+  /* Mode 3: Three-card flow */
+  .three-grid {
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .three-slot {
+    background: var(--bg-card, #fff);
+    border: 1px solid rgba(107, 138, 114, 0.22);
+    border-radius: 16px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .slot-badge {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--primary-dark, #3d5a45);
+    text-align: center;
+  }
+  .slot-card {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .slot-card.flipped { transform: rotateY(180deg); }
+  .slot-back, .slot-front {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .slot-back {
+    background: linear-gradient(155deg, #496752 0%, #7a9881 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    text-align: center;
+    padding: 1rem;
+  }
+  .slot-back span { font-size: 2rem; }
+  .slot-back small { opacity: 0.88; font-size: 0.8rem; }
+  .slot-front { transform: rotateY(180deg); background: #1f2622; }
+  .slot-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slot-tag {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 0.45rem 0.65rem;
+    background: linear-gradient(transparent, rgba(0,0,0,0.75));
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .slot-q { font-size: 0.86rem; color: var(--text-muted, #5c6b63); line-height: 1.55; min-height: 2.7rem; }
+  .three-toast { text-align: center; margin-top: 0.7rem; font-size: 0.88rem; color: var(--primary-dark, #3d5a45); min-height: 1.2rem; }
+
+  /* Buttons & Bottom CTA */
+  .c-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 0.68rem 1.35rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+  .c-btn:active { transform: scale(0.98); }
+  .c-btn-primary { background: var(--primary, #6b8a72); color: #fff; box-shadow: 0 4px 12px rgba(61, 90, 69, 0.2); }
+  .c-btn-primary:hover { background: var(--primary-dark, #3d5a45); }
+  .c-btn-secondary { background: rgba(107, 138, 114, 0.13); color: var(--primary-dark, #3d5a45); }
+  .c-btn-secondary:hover { background: rgba(107, 138, 114, 0.22); }
+
+  .cards-cta-bridge {
+    max-width: 980px;
+    margin: 2.4rem auto 0;
+    padding: 1.4rem 1.6rem;
+    border-radius: 16px;
+    border: 1.5px solid rgba(107, 138, 114, 0.35);
+    background: linear-gradient(135deg, rgba(107, 138, 114, 0.1), rgba(107, 138, 114, 0.03));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .cards-cta-bridge > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.96rem;
+    color: var(--text, #2c3531);
+  }
+  .cards-cta-bridge span { font-size: 0.86rem; color: var(--text-muted, #5c6b63); }
+  .cards-cta-btns { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+  .c-cta-primary, .c-cta-outline {
+    padding: 0.58rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .c-cta-primary { background: var(--primary, #6b8a72); color: #fff; }
+  .c-cta-outline { border: 1px solid var(--primary, #6b8a72); color: var(--primary-dark, #3d5a45); }
+
+  @media (max-width: 820px) {
+    .mode-selector { grid-template-columns: 1fr; }
+    .single-layout { grid-template-columns: 1fr; }
+    .dual-grid { grid-template-columns: 1fr; }
+    .three-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+(function() {
+  var BASE = "{{ '/assets/coaching_cards/' | relative_url }}";
+  var PHOTO_CARDS = [
+    { id: '01', theme: '蜕变与旧壳', q: '树干上留着一只空蝉蜕。你现在生活里，有没有哪一件「曾经保护过你、但现在已经太紧的外壳」正在等着被放下？' },
+    { id: '02', theme: '过渡与桥梁', q: '湖上的吊桥把两岸连在一起，脚下虽会微微晃动，却稳稳通向对岸。你此刻正走在哪一段「还没完全抵达、但已经出发」的桥上？' },
+    { id: '03', theme: '边界与守护', q: '石柱与铁链沿着湖畔立起清晰的界线。最近在人际或工作里，哪一条边界如果立得更清楚，你的心会安定很多？' },
+    { id: '04', theme: '破土与新生', q: '一整片苔藓中间，两片小小的嫩叶顺着枝条冒了出来。你生活里哪一个看似微小的改变，其实正在悄悄长出生命力？' },
+    { id: '05', theme: '低头看见的倒影', q: '蓝鞋停在水洼边，水面映出头顶一整片树影与天空。如果此刻放慢脚步低头看，你会在脚边发现什么被忽略的答案？' },
+    { id: '06', theme: '临界点上的水滴', q: '一滴水珠正悬在叶尖将落未落。你心里有没有哪件憋了很久的决定或情绪，也正停在这个「只差轻轻一触」的临界点？' },
+    { id: '07', theme: '向光而开的秩序', q: '向日葵中心排满细密的花蕊，外圈向着光盛开。在眼下混乱的事务里，什么是你最想对齐的「那道光」？' },
+    { id: '08', theme: '交错的积累', q: '成千上万条气根垂落交织在一起。哪些看似凌乱的过往经验，其实正悄悄织成你今天的支撑网？' },
+    { id: '09', theme: '微风里的柔软', q: '阳光照在细密的青草丛上，每一株都弯而不折。面对最近的高压，有没有一种「不硬碰硬、顺风借力」的温柔应对法？' },
+    { id: '10', theme: '林间的空长椅', q: '树林落叶间有一张安静的空长椅。如果今天允许自己在这张椅子上坐十分钟、什么都不证明，你想对谁（或对自己）说什么？' },
+    { id: '11', theme: '乌云与湖面', q: '天上有厚重的灰云，湖面却把整片天空平静地接住。此刻扰动你的情绪，是天上的「云」，还是本来就宽阔的「湖」？' },
+    { id: '12', theme: '盘据地面的深根', q: '老树粗壮的根系深深抓进泥土。当你感到动摇或自我怀疑时，什么人和什么信念是你脚下真正的「深根」？' },
+    { id: '13', theme: '裂开露出核心', q: '落地裂开的果实里，露出里面坚实的光亮果核。最近那次「没按计划走」的破裂，意外替你露出了什么真正重要的核心？' },
+    { id: '14', theme: '靠在围栏旁的扫帚', q: '竹扫帚斜靠在草地边的铁丝网上休息。你有多久没有允许自己像这样「把手里的工具先靠在一旁」喘一口气了？' },
+    { id: '15', theme: '换个仰角看支撑', q: '从树根往上看，高大的树干像巨人般伸向天空。如果换一个仰角重新看待你正在面对的难题，它会变成什么样子？' },
+    { id: '16', theme: '进站的列车', q: '绿白色的轻轨列车停在月台边等待出发。此刻的你，正在等一班车，还是已经坐在车上准备换一个站下车？' },
+    { id: '17', theme: '绿萍中的黄叶', q: '满池翠绿浮萍之间，安静躺着一片金黄落叶。当你发现自己和周围节奏不同时，你如何允许自己保持这份「不一样」？' },
+    { id: '18', theme: '弯进树荫的石板路', q: '石板小径在草地上缓缓拐了个弯。为什么我们总要求人生走直线？如果允许眼前的路先拐个弯，前面会有什么？' },
+    { id: '19', theme: '老树下的相拥', q: '大树气根旁，三只石猴紧紧靠在一起。在扛起一切的忙碌里，你有多久没有向身边信任的人靠一靠、说一句「我有点累」？' },
+    { id: '20', theme: '路上的横枝', q: '红砖林荫道上横倒了一根树枝。面对这个突然挡路的小状况，你是停下来抱怨它挡道，还是轻巧地跨过去继续走？' },
+    { id: '21', theme: '午后窗格光影', q: '斜阳穿过蓝窗框，在木桌椅上投下安静的光影格子。一天之中，属于你自己的「窗边安静时刻」藏在哪里？' },
+    { id: '22', theme: '叶上的紫斑蝶', q: '一只深蓝带紫斑的蝴蝶轻巧停在绿叶上。如果允许自己今天只做一件「轻盈却让你眼睛一亮」的小事，那会是什么？' },
+    { id: '23', theme: '树干上的笑脸错觉', q: '老树干上的树瘤长成了一张像人一样的表情。最近有哪些紧绷到极点的事，换个幽默角度看，其实没有那么严肃？' },
+    { id: '24', theme: '木栈道上的长影', q: '阳光把站立的影子拉得很长，落在木栈道上。当你往前走时，身后跟着的那个「过去的自己」，你想对他说什么？' },
+    { id: '25', theme: '盛开的小黄花', q: '花丛里有一朵小黄花正好对着镜头亮起。这么多待办事项里，哪一件事是你今天最值得优先点亮的小花？' },
+    { id: '26', theme: '夜色里的齿轮与时钟', q: '巨大的齿轮与时钟在夜灯下静静立着。是谁规定了你的时间表？如果重新调一次自己的节奏，你想把哪颗齿轮放慢一格？' },
+    { id: '27', theme: '逆光透亮的绿叶', q: '阳光从叶背穿过，把原本普通的叶子照得像翡翠一样透亮。你身上有没有哪个被自己嫌弃的特质，换个位置其实会发光？' },
+    { id: '28', theme: '笔直向上的花穗', q: '紫红色的花穗直直指向天空。在这么多让人分心的声音里，你心里最清楚、最想坚持的方向是什么？' },
+    { id: '29', theme: '等待羽化的绿虫', q: '翠绿的幼虫稳稳攀在枝条上。如果现在的你正处于「还没长出翅膀」的准备期，你愿意给自己多少耐心？' },
+    { id: '30', theme: '毛茸茸的含羞草花', q: '一朵粉红柔软的含羞草花球。在习惯用坚硬铠甲保护自己之后，你多久没有好好照顾心里那块柔软又敏感的地方了？' },
+    { id: '31', theme: '树干上的白木耳', q: '枯木与树皮缝隙里长出了一片雪白的菇丛。有没有哪段看似枯燥或停滞的日子，后来反而长出了意想不到的礼物？' },
+    { id: '32', theme: '精致的一餐仪式感', q: '木桌上摆着一盘用心料理的小方块点心。今天无论多忙，你打算用什么微小的仪式感，好好款待自己？' },
+    { id: '33', theme: '地板光影里的猫', q: '一只白橘猫趴在阳光晒暖的木地板上眯着眼。如果你学这只猫把身体重量完全交给地板，此刻哪个部位的紧绷可以松开？' },
+    { id: '34', theme: '湖畔昂首的白鹅', q: '白鹅站在树影湖畔，脖子挺得直直地望向远方。不靠提高音量，你如何展现属于自己的从容与分量？' },
+    { id: '35', theme: '海港金色日落', q: '夕阳沉入港湾货轮之后，把海面染成一条金色的路。如果今天是一段旅程的黄昏，你想为今天的自己肯定哪一件事？' },
+    { id: '36', theme: '像蝴蝶的橘红花瓣', q: '落在地上的凤凰花瓣排成了一只展翅蝴蝶的形状。一件事情的结束，有没有可能正巧拼出了下一段飞翔的起点？' }
+  ];
+
+  var TEXT_CARDS = [
+    { cat: '自我接纳', q: '如果今天允许自己只做到 60 分，多出来的那 40 分精力，你想留给身体还是留给重要的人？', w: '先松开一格完美标准，呼吸才会回来。' },
+    { cat: '情绪觉察', q: '刚才让你胸口发紧的那句话，究竟刺痛了「现在的你」，还是勾起了过去想被认可的瞬间？', w: '把情绪外衣轻轻放到桌面上，你就有空间看清事实。' },
+    { cat: '职场沟通', q: '在这次「已读不回」或沉默里，你脑中自动补全的故事，有多少是事实，有多少是猜测？', w: '一句温和的核实，往往就能打破沉默僵局。' },
+    { cat: '自我边界', q: '当你又想一口答应别人请求时，如果先停三秒，身体哪个部位在说「其实我有点勉强」？', w: '真正的可靠，是在心里留得住自己的位置。' },
+    { cat: '温和微步', q: '把眼前拖了很久的大事缩成「只做 5 分钟、做到一半也可以」的小实验，第一步会是什么？', w: '先动起来 5 分钟，小信心就会自己长出来。' },
+    { cat: '事后复盘', q: '那场没谈好的对话结束后，如果把「自我指责」换成一个好奇的问题，你会想问自己什么？', w: '把批判换成观察，每一次卡顿都会变成下一次的底气。' },
+    { cat: '核心信念', q: '你深信不疑的那条「我必须……才行」，如果把它放进信念博物馆隔着玻璃看，它还非遵守不可吗？', w: '现在的你已经长大了，不需要再穿着童年的铠甲走路。' },
+    { cat: '心态松绑', q: '眼下让你反复纠结的二选一里，有没有第三种「先试一小步、不必立刻定终身」的中间选项？', w: '多留一条温和的测试路径，紧绷感就会立刻下降。' }
+  ];
+
+  function cardImgUrl(card) {
+    return BASE + 'card_' + card.id + '.jpg';
+  }
+
+  // Mode Tab Switching
+  var tabs = document.querySelectorAll('.mode-tab');
+  var panels = document.querySelectorAll('.mode-panel');
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      var mode = tab.getAttribute('data-mode');
+      tabs.forEach(function(t) {
+        var active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach(function(p) {
+        p.classList.toggle('active', p.id === 'panel-' + mode);
+      });
+    });
+  });
+
+  // Mode 1: Single Card
+  var singleIdx = Math.floor(Math.random() * PHOTO_CARDS.length);
+  var singleFlip = document.getElementById('singleFlipCard');
+  var singleImg = document.getElementById('singleCardImg');
+  var singleTag = document.getElementById('singleCardTag');
+  var singleTheme = document.getElementById('singleCardTheme');
+  var singlePrompt = document.getElementById('singleCardPrompt');
+  var singleNote = document.getElementById('singleNoteInput');
+  var singleStatus = document.getElementById('singleNoteStatus');
+
+  function applySingleCard(idx) {
+    var c = PHOTO_CARDS[idx];
+    singleImg.src = cardImgUrl(c);
+    singleTag.textContent = '#' + c.id + ' · ' + c.theme;
+    singleTheme.textContent = '图卡 #' + c.id + ' · ' + c.theme;
+    singlePrompt.textContent = c.q;
+    try {
+      singleNote.value = localStorage.getItem('mindtea_card_note_' + c.id) || '';
+    } catch (e) {}
+  }
+
+  singleFlip.addEventListener('click', function() {
+    if (!singleFlip.classList.contains('flipped')) {
+      applySingleCard(singleIdx);
+      singleFlip.classList.add('flipped');
+    } else {
+      singleFlip.classList.remove('flipped');
+    }
+  });
+
+  document.getElementById('singleDrawBtn').addEventListener('click', function() {
+    var next = Math.floor(Math.random() * PHOTO_CARDS.length);
+    if (next === singleIdx) next = (singleIdx + 1) % PHOTO_CARDS.length;
+    singleIdx = next;
+    singleFlip.classList.remove('flipped');
+    setTimeout(function() {
+      applySingleCard(singleIdx);
+      singleFlip.classList.add('flipped');
+    }, 220);
+  });
+
+  singleNote.addEventListener('input', function() {
+    var c = PHOTO_CARDS[singleIdx];
+    try {
+      localStorage.setItem('mindtea_card_note_' + c.id, singleNote.value);
+      singleStatus.textContent = '✓ 已自动暂存';
+    } catch (e) {}
+  });
+
+  // Mode 2: Dual Collision
+  var dualImgIdx = 1;
+  var dualTextIdx = 0;
+  function renderDual() {
+    var pc = PHOTO_CARDS[dualImgIdx];
+    var tc = TEXT_CARDS[dualTextIdx];
+    document.getElementById('dualCardImg').src = cardImgUrl(pc);
+    document.getElementById('dualCardTag').textContent = '#' + pc.id + ' · ' + pc.theme;
+    document.getElementById('dualTextCat').textContent = tc.cat;
+    document.getElementById('dualTextQ').textContent = tc.q;
+    document.getElementById('dualTextW').textContent = tc.w;
+  }
+  function pickRandomOther(cur, len) {
+    var n = Math.floor(Math.random() * len);
+    return n === cur ? (cur + 1) % len : n;
+  }
+  renderDual();
+  document.getElementById('dualRedrawImg').addEventListener('click', function() {
+    dualImgIdx = pickRandomOther(dualImgIdx, PHOTO_CARDS.length);
+    renderDual();
+  });
+  document.getElementById('dualRedrawText').addEventListener('click', function() {
+    dualTextIdx = pickRandomOther(dualTextIdx, TEXT_CARDS.length);
+    renderDual();
+  });
+  document.getElementById('dualRedrawBoth').addEventListener('click', function() {
+    dualImgIdx = pickRandomOther(dualImgIdx, PHOTO_CARDS.length);
+    dualTextIdx = pickRandomOther(dualTextIdx, TEXT_CARDS.length);
+    renderDual();
+  });
+
+  // Mode 3: Three-card flow
+  var threePicks = [];
+  function dealThreeCards() {
+    var pool = PHOTO_CARDS.slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    threePicks = pool.slice(0, 3);
+    for (var k = 0; k < 3; k++) {
+      var cardEl = document.getElementById('threeCard' + k);
+      cardEl.classList.remove('flipped');
+      document.getElementById('threeImg' + k).src = cardImgUrl(threePicks[k]);
+      document.getElementById('threeTag' + k).textContent = '#' + threePicks[k].id + ' · ' + threePicks[k].theme;
+      document.getElementById('threeNote' + k).value = '';
+    }
+    document.getElementById('threeToast').textContent = '';
+  }
+  dealThreeCards();
+
+  for (var s = 0; s < 3; s++) {
+    (function(slot) {
+      var el = document.getElementById('threeCard' + slot);
+      el.addEventListener('click', function() {
+        el.classList.add('flipped');
+        document.getElementById('threeQ' + slot).textContent = threePicks[slot].q;
+      });
+    })(s);
+  }
+
+  document.getElementById('threeResetBtn').addEventListener('click', dealThreeCards);
+
+  document.getElementById('threeCopyBtn').addEventListener('click', function() {
+    var labels = ['此刻的卡点', '忽略的隐形资源', '下一步微步'];
+    var lines = ['🖼️ 【心茶记 · 三张牌微教练反思记录】', ''];
+    for (var k = 0; k < 3; k++) {
+      var c = threePicks[k];
+      var note = document.getElementById('threeNote' + k).value.trim() || '（尚未填写）';
+      lines.push((k + 1) + '. ' + labels[k] + '｜图卡 #' + c.id + '（' + c.theme + '）');
+      lines.push('   我的看见：' + note);
+    }
+    lines.push('', '👉 视觉隐喻图卡专区：https://blog.portal-coachsunny.com/cards/');
+    var text = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        document.getElementById('threeToast').textContent = '✅ 已复制三张牌反思记录！可直接贴给 Sunny 教练预约初谈。';
+      });
+    }
+  });
+})();
+</script>
