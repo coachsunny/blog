@@ -450,6 +450,16 @@ function renderShortVideo(targetFolder, options = {}) {
     console.log(`\n🎉 影片成功生成！`);
     console.log(`📁 輸出檔案: ${outVideo}`);
     console.log(`📊 規格: 1080x1920 (9:16 直式) | 檔案大小: ${(stat.size / 1024 / 1024).toFixed(2)} MB`);
+    // Clean up intermediate voiceover/subtitle files
+    for (const tmpF of [voicePath, voicePath.replace(/\.mp3$/, '.vtt'), assPath]) {
+      try { if (fs.existsSync(tmpF)) fs.unlinkSync(tmpF); } catch (_) {}
+    }
+    if (isXhs) {
+      for (let i = 1; i <= 5; i++) {
+        const scF = path.join(folder, `scene_${i}.jpg`);
+        try { if (fs.existsSync(scF)) fs.unlinkSync(scF); } catch (_) {}
+      }
+    }
     return outVideo;
   } else {
     throw new Error('影片生成失敗，輸出檔案不存在');

@@ -75,13 +75,9 @@ function lintDirectory(dirPath, repoRoot) {
     '01_Facebook.txt',
     '02_LinkedIn.txt',
     '03_Threads.txt',
-    '04_方格子.md',
-    '04_方格子.txt',
     '04_方格子_富文本預覽.html',
     '05_微信朋友圈與群.txt',
     '06_小紅書.txt',
-    '07_知乎.md',
-    '07_知乎.txt',
     '07_知乎_富文本預覽.html',
     '08_短視頻腳本.txt',
     'cover.jpg'
@@ -99,12 +95,15 @@ function lintDirectory(dirPath, repoRoot) {
     }
   }
 
-  // 2. Check Fanggezi (04_方格子.*) for Simplified Chinese & unlocalized vocabulary
-  const fgzFiles = ['04_方格子.md', '04_方格子.txt', '04_方格子_富文本預覽.html'];
+  // 2. Check Fanggezi (04_方格子_富文本預覽.html) for Simplified Chinese & unlocalized vocabulary
+  const fgzFiles = ['04_方格子_富文本預覽.html'];
   for (const fgFile of fgzFiles) {
     const fPath = path.join(dirPath, fgFile);
     if (fs.existsSync(fPath)) {
-      const content = fs.readFileSync(fPath, 'utf8');
+      let content = fs.readFileSync(fPath, 'utf8');
+      if (fgFile.endsWith('.html')) {
+        content = content.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<script[\s\S]*?<\/script>/gi, '');
+      }
       const lines = content.split(/\r?\n/);
 
       // Check simplified characters using accurate Set
@@ -148,15 +147,22 @@ function lintDirectory(dirPath, repoRoot) {
     }
   }
 
-  // 2.1 Check Zhihu files (07_知乎.md, 07_知乎.txt) for 0 traditional characters
-  const zhihuFiles = ['07_知乎.md', '07_知乎.txt'];
+  // 2.1 Check Zhihu files (07_知乎_富文本預覽.html) for 0 traditional characters
+  const zhihuFiles = ['07_知乎_富文本預覽.html'];
   const { tw2s } = require('./convert_text.js');
   for (const zhFile of zhihuFiles) {
     const zhPath = path.join(dirPath, zhFile);
     if (fs.existsSync(zhPath)) {
-      const zhContent = fs.readFileSync(zhPath, 'utf8');
+      let zhContent = fs.readFileSync(zhPath, 'utf8');
+      if (zhFile.endsWith('.html')) {
+        zhContent = zhContent.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<script[\s\S]*?<\/script>/gi, '');
+      }
       const zhLines = zhContent.split(/\r?\n/);
-      zhLines.forEach((line, idx) => {
+      zhLines.forEach((rawLine, idx) => {
+        if (zhFile.endsWith('.html') && (rawLine.includes('<style>') || rawLine.includes('<script>') || rawLine.includes('font-family') || !rawLine.trim())) {
+          return;
+        }
+        const line = zhFile.endsWith('.html') ? rawLine.replace(/<[^>]+>/g, '') : rawLine;
         const sLine = tw2s(line);
         const foundTrad = [];
         for (let i = 0; i < line.length; i++) {
