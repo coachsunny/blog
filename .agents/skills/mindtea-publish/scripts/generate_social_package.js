@@ -332,7 +332,8 @@ ${leadParagraphSc}
     ? `💬 建议直接收藏这组「高情商换句话说」对比：\n${dialogueContrastSc}`
     : `💡 核心启示与破局关键：\n${keyPointsText}`;
 
-  const xhsContent = `${xhsTitle}
+  const { sanitizeXhsText } = require('./rewrite_xhs_copy.js');
+  let xhsContent = sanitizeXhsText(`${xhsTitle}
 
 ${leadParagraphSc}
 
@@ -344,11 +345,39 @@ ${questionMatchSc.replace(/^["“*]+|["”*]+$/g, '').trim()}
 ${endingQuoteSc} 🌿
 
 ---
-☕ 这里是《心茶记》｜每日自我觉察与教练思辨笔记，欢迎在评论区聊聊你的感受
+☕ 这里是《心茶记》｜Coach Sunny 每日自我觉察笔记
 
 ${xhsTagsFormatted}
-`;
+`);
+
+  try {
+    const { execFileSync } = require('child_process');
+    const rewriteXhsScript = path.join(__dirname, 'rewrite_xhs_copy.js');
+    const tmpXhsJson = path.join(targetDir, '.xhs_input.tmp.json');
+    fs.writeFileSync(tmpXhsJson, JSON.stringify({ title: titleSc, body: bodySc, tags: specificTags }), 'utf8');
+    try {
+      const xhsRewritten = execFileSync('node', [rewriteXhsScript, tmpXhsJson], { encoding: 'utf8', timeout: 28000 }).trim();
+      if (xhsRewritten && xhsRewritten.length >= 80 && xhsRewritten.includes('#')) {
+        xhsContent = xhsRewritten + '\n';
+        console.log('📕 已透過 AI 改寫為小紅書原生痛點圖文體！');
+      }
+    } finally {
+      if (fs.existsSync(tmpXhsJson)) fs.unlinkSync(tmpXhsJson);
+    }
+  } catch (xhsErr) {
+    console.warn('⚠️ 小紅書 AI 改寫略過，保留清洗後版本:', xhsErr.message);
+  }
   fs.writeFileSync(path.join(targetDir, '06_小紅書.txt'), xhsContent, 'utf8');
+
+  if (fs.existsSync(path.join(targetDir, 'cover.jpg'))) {
+    try {
+      const { generateXhsCards } = require('./generate_xhs_cards.js');
+      generateXhsCards(targetDir);
+      console.log('🖼️  已生成小紅書 3:4 痛點大字圖文卡 (xhs_cards/01~04.jpg)！');
+    } catch (cardErr) {
+      console.warn('⚠️ 小紅書圖文卡生成略過:', cardErr.message);
+    }
+  }
 
   // 8. 08_短視頻腳本.txt (30-second Short Video Script based on 5 Archetypes + AI radio narration polish)
   const videoScriptPath = path.join(targetDir, '08_短視頻腳本.txt');
