@@ -10,16 +10,24 @@ const FFMPEG = process.platform === 'win32'
   ? (fs.existsSync('C:\\ffmpeg\\bin\\ffmpeg.exe') ? 'C:\\ffmpeg\\bin\\ffmpeg.exe' : 'ffmpeg')
   : 'ffmpeg';
 
-function wrapLines(text, maxChars = 14) {
+const HEAD_FONT = process.platform === 'win32' ? 'Microsoft YaHei' : 'Noto Sans CJK SC';
+const BODY_FONT = process.platform === 'win32' ? 'SimSun' : 'Noto Serif CJK SC';
+
+function wrapLines(text, maxChars = 13) {
   const clean = String(text || '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
   const out = [];
   let cur = '';
-  for (const ch of clean) {
+  const chars = Array.from(clean);
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
     cur += ch;
-    if (cur.length >= maxChars && /[，。！？、：；）】」”\s]/.test(ch)) {
+    const next = chars[i + 1] || '';
+    const isClosingPunct = /[，。！？、：；）】」”\s]/.test(ch);
+    const nextIsClosingPunct = /[，。！？、：；）】」”]/.test(next);
+    if (cur.length >= maxChars && isClosingPunct && !nextIsClosingPunct) {
       out.push(cur.trim());
       cur = '';
-    } else if (cur.length >= maxChars + 2) {
+    } else if (cur.length >= maxChars + 2 && !nextIsClosingPunct) {
       out.push(cur.trim());
       cur = '';
     }
@@ -56,11 +64,11 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: CoverTitle,Noto Sans CJK SC,92,&H0066E8FF,&H000000FF,&H00121815,&H80000000,1,0,0,0,100,100,2,0,1,5,3,5,80,80,80,1
-Style: CoverSub,Noto Sans CJK SC,44,&H00FFFFFF,&H000000FF,&H00121815,&H80000000,1,0,0,0,100,100,2,0,1,3,2,2,80,80,110,1
-Style: CardHead,Noto Sans CJK SC,66,&H0078D69B,&H000000FF,&H00141B17,&H00000000,1,0,0,0,100,100,2,0,1,2,0,7,95,95,120,1
-Style: CardBody,Noto Sans CJK SC,54,&H00F2EFE9,&H000000FF,&H00141B17,&H00000000,0,0,0,0,100,100,1,0,1,1,0,7,95,95,120,1
-Style: CardFooter,Noto Sans CJK SC,36,&H009CB0A3,&H000000FF,&H00141B17,&H00000000,0,0,0,0,100,100,2,0,1,0,0,2,80,80,75,1
+Style: CoverTitle,${HEAD_FONT},104,&H0066E8FF,&H000000FF,&H00121815,&H80000000,1,0,0,0,100,100,3,0,1,5,3,5,80,80,80,1
+Style: CoverSub,${BODY_FONT},46,&H00FFFFFF,&H000000FF,&H00121815,&H80000000,1,0,0,0,100,100,2,0,1,3,2,2,80,80,110,1
+Style: CardHead,${HEAD_FONT},72,&H008CE0AC,&H000000FF,&H00141B17,&H00000000,1,0,0,0,100,100,2,0,1,2,0,7,95,95,120,1
+Style: CardBody,${BODY_FONT},64,&H00F4F1EA,&H000000FF,&H00141B17,&H00000000,0,0,0,0,100,100,2,0,1,1,0,7,95,95,120,1
+Style: CardFooter,${HEAD_FONT},38,&H009CB0A3,&H000000FF,&H00141B17,&H00000000,0,0,0,0,100,100,2,0,1,0,0,2,80,80,85,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -119,13 +127,13 @@ function generateXhsCards(targetDir, opts = {}) {
   const questionIdx = bodyLines.findIndex(l => l.startsWith('☕') || l.startsWith('👇'));
   const questionLines = questionIdx >= 0 ? bodyLines.slice(questionIdx, questionIdx + 4) : ['你最近最常卡在哪一件事上？', '评论区聊聊你的真实感受'];
 
-  // Slide 2: Relatable Pain Scene
+  // Slide 2: Relatable Pain Scene (concise, high-impact, zero text wall)
   const ass2 = path.join(tmpDir, 'c2.ass');
-  const slide2Body = wrapLines(prose[0] || '很多时候不是你不努力，而是大脑悄悄开启了高耗能的自动驾驶。', 17).slice(0, 9).join('\n');
-  const slide2Extra = wrapLines(prose[1] || '', 17).slice(0, 6).join('\n');
+  const rawPain = (prose[0] || '很多时候不是你不努力，而是大脑悄悄开启了高耗能的自动驾驶。').slice(0, 88);
+  const slide2Body = wrapLines(rawPain, 13).slice(0, 7).join('\n');
   writeAssFile(ass2, [
-    { style: 'CardHead', pos: '95,150', text: '01｜你是不是也有这种时刻？' },
-    { style: 'CardBody', pos: '95,300', text: slide2Body + (slide2Extra ? '\n\n' + slide2Extra : '') },
+    { style: 'CardHead', pos: '95,170', text: '01｜你也有这种时刻吗？' },
+    { style: 'CardBody', pos: '95,350', text: slide2Body },
     { style: 'CardFooter', text: '向右滑动看解法 →   ｜   心茶记' }
   ]);
   renderSolidCard('0x1D2722', ass2, path.join(cardsDir, '02_pain.jpg'));
@@ -133,23 +141,23 @@ function generateXhsCards(targetDir, opts = {}) {
   // Slide 3: Key Points / Reframe (Screenshot bait!)
   const ass3 = path.join(tmpDir, 'c3.ass');
   const pts = (bullets.length ? bullets : ['1️⃣ 先停下来，看清真正卡住你的信念', '2️⃣ 把“我应该”换成“我可以选择”', '3️⃣ 跨出一个小到不需要意志力的微步'])
-    .slice(0, 5)
-    .map(b => wrapLines(b, 18).join('\n'))
+    .slice(0, 3)
+    .map(b => wrapLines(b, 14).join('\n'))
     .join('\n\n');
   writeAssFile(ass3, [
-    { style: 'CardHead', pos: '95,150', text: '02｜建议截图保存的破局关键' },
-    { style: 'CardBody', pos: '95,290', text: pts },
-    { style: 'CardFooter', text: '收藏起来，下次内耗时翻出来看   ｜   心茶记' }
+    { style: 'CardHead', pos: '95,170', text: '02｜建议截图保存的关键' },
+    { style: 'CardBody', pos: '95,340', text: pts },
+    { style: 'CardFooter', text: '收藏起来，内耗时翻出来看   ｜   心茶记' }
   ]);
   renderSolidCard('0x232D27', ass3, path.join(cardsDir, '03_shift.jpg'));
 
   // Slide 4: Interactive Question for Comments (CES x4 weight!)
   const ass4 = path.join(tmpDir, 'c4.ass');
-  const qText = questionLines.map(q => wrapLines(q, 17).join('\n')).join('\n\n');
+  const qText = questionLines.slice(0, 3).map(q => wrapLines(q, 13).join('\n')).join('\n\n');
   writeAssFile(ass4, [
-    { style: 'CardHead', pos: '95,180', text: '03｜留给今天的一句觉察提问' },
-    { style: 'CardBody', pos: '95,350', text: qText },
-    { style: 'CardFooter', text: '在评论区留下你的选择或想法 ☕' }
+    { style: 'CardHead', pos: '95,190', text: '03｜留给今天的一句提问' },
+    { style: 'CardBody', pos: '95,370', text: qText },
+    { style: 'CardFooter', text: '在评论区留下 A 或 B ☕' }
   ]);
   renderSolidCard('0x1B241F', ass4, path.join(cardsDir, '04_question.jpg'));
 
