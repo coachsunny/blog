@@ -270,7 +270,18 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/20`);
+  // Test 21: XHS 3:4 圖文卡與單線敘事防呆檢查
+  {
+    const rwXhs = fs.readFileSync(path.join(ROOT_DIR, '.agents/skills/mindtea-publish/scripts/rewrite_xhs_copy.js'), 'utf8');
+    const cardGen = fs.readFileSync(path.join(ROOT_DIR, '.agents/skills/mindtea-publish/scripts/generate_xhs_cards.js'), 'utf8');
+    assert(rwXhs.includes('保持单线连贯叙事'), 'rewrite_xhs_copy.js 須包含單線連貫敘事限制');
+    assert(cardGen.includes('stripEmojiForAss'), 'generate_xhs_cards.js 須清洗 keycap emoji 防 libass 缺字方框');
+    assert(cardGen.includes('combinedPain'), 'generate_xhs_cards.js 須完整保留第2張卡鋪陳與轉折');
+    console.log('✅ [PASS 21/21] 小紅書單線敘事防跳題與 3:4 圖文卡排版防呆檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/21`);
 }
 
 run();
