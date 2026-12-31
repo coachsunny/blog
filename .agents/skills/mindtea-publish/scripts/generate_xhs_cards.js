@@ -38,10 +38,10 @@ function wrapLines(text, maxChars = 13) {
 
 function stripEmojiForAss(text) {
   return String(text || '')
-    .replace(/1️⃣/g, '① ')
-    .replace(/2️⃣/g, '② ')
-    .replace(/3️⃣/g, '③ ')
-    .replace(/4️⃣/g, '④ ')
+    .replace(/1️⃣\s*/g, '① ')
+    .replace(/2️⃣\s*/g, '② ')
+    .replace(/3️⃣\s*/g, '③ ')
+    .replace(/4️⃣\s*/g, '④ ')
     .replace(/[\u{1F300}-\u{1FAFF}\uFE0F\u20E3]/gu, '')
     .trim();
 }
@@ -127,10 +127,15 @@ function generateXhsCards(targetDir, opts = {}) {
   const questionIdx = bodyLines.findIndex(l => l.startsWith('☕') || l.startsWith('👇'));
   const questionLines = questionIdx >= 0 ? bodyLines.slice(questionIdx, questionIdx + 4) : ['你最近最常卡在哪一件事上？', '评论区聊聊你的真实感受'];
 
-  // Slide 2: Relatable Pain Scene (concise, high-impact, zero text wall)
+  // Slide 2: Relatable Pain Scene (complete setup + turn, never cut mid-thought)
   const ass2 = path.join(tmpDir, 'c2.ass');
-  const rawPain = (prose[0] || '很多时候不是你不努力，而是大脑悄悄开启了高耗能的自动驾驶。').slice(0, 88);
-  const slide2Body = wrapLines(rawPain, 11).slice(0, 7).join('\n');
+  const p0 = prose[0] || '很多时候不是你不努力，而是大脑悄悄开启了高耗能的自动驾驶。';
+  const p1 = prose[1] || '';
+  const combinedPain = (p0.length < 55 && p1) ? `${p0}\n${p1}` : p0;
+  const rawPain = combinedPain.length > 96
+    ? (combinedPain.slice(0, 96).replace(/[^。！？]*$/, '') || combinedPain.slice(0, 92))
+    : combinedPain;
+  const slide2Body = rawPain.split('\n').map(seg => wrapLines(seg, 12).join('\n')).join('\n').split('\n').slice(0, 8).join('\n');
   writeAssFile(ass2, [
     { style: 'CardHead', pos: '95,170', text: '01｜你也有这种时刻吗？' },
     { style: 'CardBody', pos: '95,350', text: slide2Body },
