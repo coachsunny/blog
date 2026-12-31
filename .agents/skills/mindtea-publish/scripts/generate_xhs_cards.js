@@ -67,7 +67,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: CoverTitle,${HEAD_FONT},104,&H0066E8FF,&H000000FF,&H00121815,&H80000000,1,0,0,0,100,100,3,0,1,5,3,5,80,80,80,1
 Style: CoverSub,${BODY_FONT},46,&H00FFFFFF,&H000000FF,&H00121815,&H80000000,1,0,0,0,100,100,2,0,1,3,2,2,80,80,110,1
 Style: CardHead,${HEAD_FONT},72,&H008CE0AC,&H000000FF,&H00141B17,&H00000000,1,0,0,0,100,100,2,0,1,2,0,7,95,95,120,1
-Style: CardBody,${BODY_FONT},64,&H00F4F1EA,&H000000FF,&H00141B17,&H00000000,0,0,0,0,100,100,2,0,1,1,0,7,95,95,120,1
+Style: CardBody,${BODY_FONT},58,&H00F4F1EA,&H000000FF,&H00141B17,&H00000000,0,0,0,0,100,100,2,0,1,1,0,7,95,95,120,1
 Style: CardFooter,${HEAD_FONT},38,&H009CB0A3,&H000000FF,&H00141B17,&H00000000,0,0,0,0,100,100,2,0,1,0,0,2,80,80,85,1
 
 [Events]
@@ -130,7 +130,7 @@ function generateXhsCards(targetDir, opts = {}) {
   // Slide 2: Relatable Pain Scene (concise, high-impact, zero text wall)
   const ass2 = path.join(tmpDir, 'c2.ass');
   const rawPain = (prose[0] || '很多时候不是你不努力，而是大脑悄悄开启了高耗能的自动驾驶。').slice(0, 88);
-  const slide2Body = wrapLines(rawPain, 13).slice(0, 7).join('\n');
+  const slide2Body = wrapLines(rawPain, 11).slice(0, 7).join('\n');
   writeAssFile(ass2, [
     { style: 'CardHead', pos: '95,170', text: '01｜你也有这种时刻吗？' },
     { style: 'CardBody', pos: '95,350', text: slide2Body },
@@ -142,7 +142,7 @@ function generateXhsCards(targetDir, opts = {}) {
   const ass3 = path.join(tmpDir, 'c3.ass');
   const pts = (bullets.length ? bullets : ['1️⃣ 先停下来，看清真正卡住你的信念', '2️⃣ 把“我应该”换成“我可以选择”', '3️⃣ 跨出一个小到不需要意志力的微步'])
     .slice(0, 3)
-    .map(b => wrapLines(b, 14).join('\n'))
+    .map(b => wrapLines(b, 12).join('\n'))
     .join('\n\n');
   writeAssFile(ass3, [
     { style: 'CardHead', pos: '95,170', text: '02｜建议截图保存的关键' },
