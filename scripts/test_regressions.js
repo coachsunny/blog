@@ -281,7 +281,22 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/21`);
+  // Test 22: 嚴禁任何含 Jekyll Front Matter 的 .html / .md 檔案帶有 UTF-8 BOM (會導致首頁/頁面破版)
+  {
+    const targets = [
+      ...fs.readdirSync(ROOT_DIR).filter(f => /\.(html|md)$/i.test(f)).map(f => path.join(ROOT_DIR, f)),
+      ...fs.readdirSync(path.join(ROOT_DIR, '_posts')).filter(f => f.endsWith('.md')).map(f => path.join(ROOT_DIR, '_posts', f))
+    ];
+    for (const fp of targets) {
+      const buf = fs.readFileSync(fp);
+      const hasBom = buf.length >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF;
+      assert(!hasBom, `檔案不可含有 UTF-8 BOM (會破壞 Jekyll Front Matter): ${path.relative(ROOT_DIR, fp)}`);
+    }
+    console.log('✅ [PASS 22/22] 全站 Front Matter 檔案無 UTF-8 BOM 檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/22`);
 }
 
 run();
