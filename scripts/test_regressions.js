@@ -296,7 +296,17 @@ function run() {
     passed++;
   }
 
-  console.log(`\n🎉 回歸測試全部通過：${passed}/22`);
+  // Test 23: 5 大分類自動輪替與 80/20 職場家庭選題均衡檢查
+  {
+    const genSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'generate_daily_post.js'), 'utf8');
+    assert(genSrc.includes('getUnderrepresentedCategories'), 'generate_daily_post.js 須具備 5 大分類輪替補齊函式');
+    assert(genSrc.includes('recentPostsNeedFamily'), 'generate_daily_post.js 須具備 80/20 職場與家庭選題自動穿插機制');
+    assert(!genSrc.includes('===CATEGORIES===\n自我觉察, 核心信念\n'), 'generate_daily_post.js 不可再寫死單一分類範例');
+    console.log('✅ [PASS 23/23] 5 大分類自動輪替與 80/20 職場家庭均衡機制檢查通過');
+    passed++;
+  }
+
+  console.log(`\n🎉 回歸測試全部通過：${passed}/23`);
 }
 
 run();

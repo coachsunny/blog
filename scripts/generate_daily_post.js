@@ -349,7 +349,7 @@ english-kebab-case-slug
 ===DESCRIPTION===
 100到150字简体中文SEO摘要（必须自然包含1个读者在Google真实会搜的口语痛点问句，例如“孩子只回还好不说话怎么办”“下属不敢讲真话怎么带”，再接教练核心洞察）
 ===CATEGORIES===
-自我觉察, 核心信念
+请从【自我觉察, 核心信念, 职场沟通, 情绪管理, 亲密关系】中选出最贴合本文的 2 个简体中文分类（优先补足近期较少出现的：${getUnderrepresentedCategories().join(', ')}）
 ===TAGS===
 4到5个简体中文标签（优先从核心词库“自我觉察, 核心信念, 深度倾听, 情绪管理, 亲密关系, 职场沟通, 领导力, 自我接纳, 边界感, 人生意义, ICF专业教练, 心茶记”选取2到3个，再补1到2个具体场景词，避免大量一次性标签）
 ===COVER_PROMPT===
@@ -442,6 +442,39 @@ async function generateCoverImage(prompt, destPath) {
   return null;
 }
 
+function getUnderrepresentedCategories() {
+  const POOL = ['自我觉察', '核心信念', '职场沟通', '情绪管理', '亲密关系'];
+  const counts = Object.fromEntries(POOL.map(c => [c, 0]));
+  try {
+    const postsDir = path.join(ROOT_DIR, '_posts');
+    const files = fs.readdirSync(postsDir).filter(f => f.endsWith('.md') && !f.endsWith('-en.md')).sort().reverse().slice(0, 14);
+    for (const f of files) {
+      const txt = fs.readFileSync(path.join(postsDir, f), 'utf8');
+      const m = txt.match(/^categories:\s*\[([^\]]+)\]/m);
+      if (m) {
+        m[1].split(',').map(s => s.trim().replace(/['"]/g, '')).forEach(c => {
+          if (counts[c] !== undefined) counts[c]++;
+        });
+      }
+    }
+  } catch {}
+  return [...POOL].sort((a, b) => counts[a] - counts[b]).slice(0, 2);
+}
+
+function recentPostsNeedFamily() {
+  try {
+    const postsDir = path.join(ROOT_DIR, '_posts');
+    const files = fs.readdirSync(postsDir).filter(f => f.endsWith('.md') && !f.endsWith('-en.md')).sort().reverse().slice(0, 4);
+    for (const f of files) {
+      const txt = fs.readFileSync(path.join(postsDir, f), 'utf8');
+      if (/亲密关系|亲子|家庭|伴侣/.test(txt.slice(0, 600))) return false;
+    }
+    return files.length >= 4;
+  } catch {
+    return false;
+  }
+}
+
 function getNextPendingCoachNote() {
   const queuePath = path.join(ROOT_DIR, '_drafts', 'coach_notes_queue.jsonl');
   if (!fs.existsSync(queuePath)) return null;
@@ -454,8 +487,15 @@ function getNextPendingCoachNote() {
     } catch {}
   }
   if (pending.length === 0) return null;
-  // Telegram /note 或教練即時靈感 (note_*) 優先插單，其次才消耗 NotebookLM 佇列
-  return pending.find(o => String(o.id || '').startsWith('note_')) || pending[0];
+  // 1. Telegram /note 或教練即時靈感 (note_*) 優先插單
+  const urgent = pending.find(o => String(o.id || '').startsWith('note_'));
+  if (urgent) return urgent;
+  // 2. 落實 80/20 職場/家庭均衡：若近 4 篇皆無家庭主題且佇列有家庭題，自動插上一篇家庭題
+  if (recentPostsNeedFamily()) {
+    const fam = pending.find(o => o.categoryHint === '家庭' || /｜家庭】/.test(o.noteText || ''));
+    if (fam) return fam;
+  }
+  return pending[0];
 }
 
 function markCoachNoteUsed(noteId, slug) {
@@ -488,8 +528,9 @@ async function generateDailyPost(options = {}) {
   if (!forcedTopic) {
     pendingNote = getNextPendingCoachNote();
     if (pendingNote) {
-      forcedTopic = `【教練原創讀書心得與實戰洞見，請完整保留核心邏輯、對比範例與提問精神並展開成職場深度專欄】：\n${pendingNote.noteText}`;
-      console.log(`💡 偵測到教練靈感佇列待寫心得 (${pendingNote.id})，優先採用作為今日專欄主題！`);
+      const domainLabel = (pendingNote.categoryHint === '家庭' || /｜家庭】/.test(pendingNote.noteText || '')) ? '家庭深度專欄' : '職場深度專欄';
+      forcedTopic = `【教練原創讀書心得與實戰洞見，請完整保留核心邏輯、對比範例與提問精神並展開成${domainLabel}】：\n${pendingNote.noteText}`;
+      console.log(`💡 偵測到教練靈感佇列待寫心得 (${pendingNote.id} | ${domainLabel})，優先採用作為今日專欄主題！`);
     }
   }
 
