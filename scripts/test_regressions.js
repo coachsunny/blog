@@ -274,9 +274,11 @@ function run() {
   {
     const rwXhs = fs.readFileSync(path.join(ROOT_DIR, '.agents/skills/mindtea-publish/scripts/rewrite_xhs_copy.js'), 'utf8');
     const cardGen = fs.readFileSync(path.join(ROOT_DIR, '.agents/skills/mindtea-publish/scripts/generate_xhs_cards.js'), 'utf8');
+    const dailyGen = fs.readFileSync(path.join(ROOT_DIR, 'scripts/generate_daily_post.js'), 'utf8');
     assert(rwXhs.includes('保持单线连贯叙事'), 'rewrite_xhs_copy.js 須包含單線連貫敘事限制');
     assert(cardGen.includes('stripEmojiForAss'), 'generate_xhs_cards.js 須清洗 keycap emoji 防 libass 缺字方框');
     assert(cardGen.includes('combinedPain'), 'generate_xhs_cards.js 須完整保留第2張卡鋪陳與轉折');
+    assert(dailyGen.includes('generate_xhs_cards.js'), 'generate_daily_post.js 須於生成 cover.jpg 後自動呼叫 generate_xhs_cards.js');
     console.log('✅ [PASS 21/21] 小紅書單線敘事防跳題與 3:4 圖文卡排版防呆檢查通過');
     passed++;
   }

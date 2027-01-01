@@ -671,6 +671,7 @@ lang: en
         fs.unlinkSync(tmpCover);
       }
     }
+    execSync(`node .agents/skills/mindtea-publish/scripts/generate_xhs_cards.js "social_posts/${targetDirName}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
     execSync(`node .agents/skills/mindtea-publish/scripts/render_short_video.js "social_posts/${targetDirName}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
     execSync(`node .agents/skills/mindtea-publish/scripts/render_short_video.js "social_posts/${targetDirName}" --xhs`, { cwd: ROOT_DIR, stdio: 'inherit' });
     execSync(`node .agents/skills/cross-strait-localization/scripts/lint_social_posts.js "${targetDirName}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
