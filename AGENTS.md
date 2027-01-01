@@ -154,7 +154,9 @@
 ## 📚 六、 外部知識庫帳號備忘
 
 - **NotebookLM 專用 Google 帳號**：`shunyi.lee@gmail.com`（請勿使用 `lee.shunyi@gmail.com`）。
-- **選題補貨機制**：萃取之不重複選題統一寫入 `_drafts/coach_notes_queue.jsonl` 供每日排程 `scripts/generate_daily_post.js` 優先調用。
+- **選題補貨與不搶道鐵律**：
+  - NotebookLM（每月 1 號優先萃取 `.mp4` 課堂影片實錄）與教練 Telegram `/note` 為主力選題來源，統一寫入 `_drafts/coach_notes_queue.jsonl` 供每日排程按 **5 大分類輪替 ＋ 80/20 職場家庭配比** 調用。
+  - **每晚 `21:00` 精讀定位**：以沉澱寫作準則與實證數據至 `_drafts/coach_feedback.jsonl`（強化文章內功）為主，**不常態新增選題搶佔 NotebookLM 題庫**；唯有在站內未寫過且剛好補齊近期稀缺分類（如 `職場溝通`、`情緒管理`、`親密關係`）時，才可酌情補入並標註 `categoryHint`。
 
 ---
 
